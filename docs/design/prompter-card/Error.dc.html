@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 760px; height: 360px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 12px; box-sizing: border-box; overflow: hidden; background: radial-gradient(55% 60% at 28% 78%, #283042 0%, rgba(40,48,66,0) 70%), radial-gradient(45% 55% at 76% 70%, #33291f 0%, rgba(51,41,31,0) 70%), linear-gradient(180deg, #151923 0%, #0c0f15 100%);">
+  <div style="display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,0.55); color: rgba(255,255,255,0.42); font-size: 11px;">
+    <span style="width: 6px; height: 6px; border-radius: 50%; background: #1f2530; box-shadow: 0 0 0 2px rgba(255,255,255,0.14);"></span>
+    <span>摄像头</span>
+  </div>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 14px; padding: 16px 22px 20px; border-radius: 22px; -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; background: rgba(20,22,28,0.72); border-color: oklch(0.8 0.14 72 / 0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 16px 48px rgba(0,0,0,0.45), 0 0 0 1px oklch(0.8 0.14 72 / 0.35), 0 0 22px oklch(0.8 0.14 72 / 0.18);">
+  <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.5);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: oklch(0.8 0.14 72);"></span>
+      <span style="color: oklch(0.8 0.14 72); font-weight: 500;">转写中断</span>
+      <span>·</span>
+      <span style="font-variant-numeric: tabular-nums;">12:34</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg>
+      <span>已隐身</span>
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: oklch(0.8 0.14 72 / 0.12); color: oklch(0.8 0.14 72); font-size: 13px;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+    <span style="font-weight: 500;">OpenRouter 转写出错，正在重试</span>
+    <span style="margin-left: auto; color: oklch(0.8 0.14 72 / 0.6); font-variant-numeric: tabular-nums;">第 2 次</span>
+  </div>
+  <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.58);">你为什么离开上一家公司？</div>
+  <p style="margin: 0; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.5); text-wrap: pretty;">我在上一家公司做了三年支付系统，业务已经进入稳定期，能碰到的大规模挑战越来越少；后来团队方向调整，我的成长空间也跟着变小了。贵司正在快速增长，这个岗位和我的经验很匹配，所以想换个平台，继续做更大规模的系统。</p>
+</div>
+</div>
+</x-dc>
+
+</body>
+</html>

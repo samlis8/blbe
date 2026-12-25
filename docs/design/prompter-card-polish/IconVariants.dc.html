@@ -1,0 +1,155 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 1280px; height: 900px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 40px 0; box-sizing: border-box; overflow: hidden; background: radial-gradient(55% 60% at 28% 78%, #283042 0%, rgba(40,48,66,0) 70%), radial-gradient(45% 55% at 76% 70%, #33291f 0%, rgba(51,41,31,0) 70%), linear-gradient(180deg, #151923 0%, #0c0f15 100%);">
+<div style="display: flex; flex-direction: column; gap: 28px; width: 1200px;">
+  <div style="display: flex; flex-direction: column; gap: 6px;">
+    <span style="font-size: 20px; font-weight: 600; color: rgba(255,255,255,0.92);">面试官的话：只用图标区分</span>
+    <span style="font-size: 14px; color: rgba(255,255,255,0.45);">方案 B 去掉「面试官」文字。四个图标版本放在同一道题里对比，底色条和回答样式都不变。</span>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 80px;">
+  <div style="display: flex; flex-direction: column; gap: 12px; width: 560px;">
+    <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.92);">B1 · 喇叭</span></div>
+    <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">和「声音从电脑传来」对应，最直观；灰色，不抢回答的蓝。</span>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.45);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E;"></span>
+      <span style="color: rgba(255,255,255,0.8); font-weight: 500;">收听中</span>
+      <span>·</span><span style="font-variant-numeric: tabular-nums;">12:34</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.45); cursor: grab;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>屏幕共享不可见</span></div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05);">
+    <span style="color: rgba(255,255,255,0.45); display: flex; margin-top: 3px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path></svg></span>
+    <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.78);">你在项目里是怎么用 Redis 做缓存的？有没有遇到过缓存穿透？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>热点数据走<strong style="color: #ffffff; font-weight: 600;">旁路缓存</strong>，写库后删缓存</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>穿透用<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>拦截不存在的 key</span>
+    </div>
+  </div>
+  <div style="height: 1px; background: rgba(255,255,255,0.08); flex-shrink: 0;"></div>
+  <div style="font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.92); text-wrap: pretty;">我们对商品详情这类热点数据用旁路缓存，写库之后直接删缓存。遇到过恶意请求查不存在的商品，后来加了<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>，穿透基本就没了。</div>
+</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px; width: 560px;">
+    <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.92);">B2 · 人像圆标</span></div>
+    <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">圆形底标一眼是「另一个人」，像聊天头像；比 B1 稍重。</span>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.45);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E;"></span>
+      <span style="color: rgba(255,255,255,0.8); font-weight: 500;">收听中</span>
+      <span>·</span><span style="font-variant-numeric: tabular-nums;">12:34</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.45); cursor: grab;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>屏幕共享不可见</span></div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05);">
+    <span style="width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.58); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M18 20a6 6 0 0 0-12 0"></path><circle cx="12" cy="10" r="4"></circle><circle cx="12" cy="12" r="10"></circle></svg></span>
+    <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.78);">你在项目里是怎么用 Redis 做缓存的？有没有遇到过缓存穿透？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>热点数据走<strong style="color: #ffffff; font-weight: 600;">旁路缓存</strong>，写库后删缓存</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>穿透用<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>拦截不存在的 key</span>
+    </div>
+  </div>
+  <div style="height: 1px; background: rgba(255,255,255,0.08); flex-shrink: 0;"></div>
+  <div style="font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.92); text-wrap: pretty;">我们对商品详情这类热点数据用旁路缓存，写库之后直接删缓存。遇到过恶意请求查不存在的商品，后来加了<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>，穿透基本就没了。</div>
+</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px; width: 560px;">
+    <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.92);">B3 · 引语暖色</span></div>
+    <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">引号图标加暖色底，和蓝色回答冷暖对比最强；暖色要和错误提示的琥珀色拉开。</span>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.45);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E;"></span>
+      <span style="color: rgba(255,255,255,0.8); font-weight: 500;">收听中</span>
+      <span>·</span><span style="font-variant-numeric: tabular-nums;">12:34</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.45); cursor: grab;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>屏幕共享不可见</span></div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: oklch(0.86 0.06 70 / 0.13);">
+    <span style="color: oklch(0.86 0.06 70); display: flex; margin-top: 3px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 12a2 2 0 0 0 2-2V8H8"></path><path d="M14 12a2 2 0 0 0 2-2V8h-2"></path></svg></span>
+    <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.78);">你在项目里是怎么用 Redis 做缓存的？有没有遇到过缓存穿透？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>热点数据走<strong style="color: #ffffff; font-weight: 600;">旁路缓存</strong>，写库后删缓存</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>穿透用<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>拦截不存在的 key</span>
+    </div>
+  </div>
+  <div style="height: 1px; background: rgba(255,255,255,0.08); flex-shrink: 0;"></div>
+  <div style="font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.92); text-wrap: pretty;">我们对商品详情这类热点数据用旁路缓存，写库之后直接删缓存。遇到过恶意请求查不存在的商品，后来加了<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>，穿透基本就没了。</div>
+</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px; width: 560px;">
+    <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.92);">B4 · 声波方标</span><span style="padding: 2px 8px; border-radius: 999px; background: rgba(60,131,245,0.18); color: #9cc2fb; font-size: 11px; font-weight: 600;">已选用</span></div>
+    <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">声波呼应状态行的收听动效，方形暖色底标；风格最「工具感」。</span>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.45);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E;"></span>
+      <span style="color: rgba(255,255,255,0.8); font-weight: 500;">收听中</span>
+      <span>·</span><span style="font-variant-numeric: tabular-nums;">12:34</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.45); cursor: grab;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>屏幕共享不可见</span></div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05);">
+    <span style="width: 24px; height: 24px; border-radius: 7px; background: oklch(0.86 0.06 70 / 0.16); color: oklch(0.86 0.06 70); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg></span>
+    <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.78);">你在项目里是怎么用 Redis 做缓存的？有没有遇到过缓存穿透？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>热点数据走<strong style="color: #ffffff; font-weight: 600;">旁路缓存</strong>，写库后删缓存</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>穿透用<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>拦截不存在的 key</span>
+    </div>
+  </div>
+  <div style="height: 1px; background: rgba(255,255,255,0.08); flex-shrink: 0;"></div>
+  <div style="font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.92); text-wrap: pretty;">我们对商品详情这类热点数据用旁路缓存，写库之后直接删缓存。遇到过恶意请求查不存在的商品，后来加了<strong style="color: #ffffff; font-weight: 600;">布隆过滤器</strong>，穿透基本就没了。</div>
+</div>
+  </div>
+  </div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

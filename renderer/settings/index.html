@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+  <title>blbe 设置</title>
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="settings.js"></script>
+</head>
+<body>
+  <nav class="nav" aria-label="设置">
+    <button type="button" class="nav-item" data-page="connect" data-icon="link">连接</button>
+    <button type="button" class="nav-item" data-page="profile" data-icon="circle-user-round">我的资料</button>
+    <button type="button" class="nav-item" data-page="answer" data-icon="message-square-text">翻译与回答</button>
+  </nav>
+
+  <main class="pages">
+    <p class="hint error" id="save-error" role="alert" hidden></p>
+    <section class="page" data-page="connect">
+      <h1>连接</h1>
+      <section class="health" id="health-check">
+        <div class="health-summary">
+          <button type="button" class="health-info" id="health-details-toggle" aria-expanded="false" aria-controls="health-items">
+            <span class="health-status" id="health-status" aria-hidden="true"></span>
+            <span id="health-summary">还没检测过，面试前建议测一下</span>
+            <span class="health-chevron" id="health-chevron" aria-hidden="true" hidden></span>
+          </button>
+          <button type="button" class="button" id="health-action">开始检测</button>
+        </div>
+        <p class="hint health-blocked" id="health-blocked" role="status" hidden></p>
+        <div class="health-items" id="health-items" hidden><div id="health-list"></div><p class="hint" id="health-note">检测会调用当前已配置的服务，可能产生费用。</p><div class="health-node-help" id="health-mic-help"><p class="hint" id="health-mic-note">请对着麦克风说一句话，系统会自动检测(等待10秒)；</p><button type="button" class="button" id="health-mic-start" hidden>重新检测麦克风</button></div><button type="button" class="button health-system-retry" id="health-system-retry" hidden>重新检测音频回采</button><div class="health-node-help" id="health-system-help"><div class="health-bluetooth hint" role="radiogroup" aria-label="蓝牙输出"><span>蓝牙输出</span><label><input type="radio" name="health-bluetooth" value="unknown" checked>未知</label><label><input type="radio" name="health-bluetooth" value="yes">是</label><label><input type="radio" name="health-bluetooth" value="no">否</label></div><p class="hint" id="health-system-note">播放测试音源，听到声音后勾选确认，系统将回采 6 秒并验证转写。</p><div class="health-source"><button type="button" class="button" id="health-open-sample">打开测试音源</button><label><input type="checkbox" id="health-system-confirm"> 已确认外部播放器正在播放，系统输出未静音</label></div></div></div>
+      </section>
+      <label class="row">
+        <span class="row-label">服务商</span>
+        <span class="row-control">
+          <select id="provider" data-setting="provider"></select>
+          <span class="hint" id="provider-hint"></span>
+        </span>
+      </label>
+      <label class="row" data-field="baseUrl">
+        <span class="row-label">Base URL</span>
+        <span class="row-control">
+          <input type="url" data-setting="baseUrl" placeholder="https://openrouter.ai/api/v1" spellcheck="false" autocomplete="off">
+          <span class="hint error" id="baseUrl-error"></span>
+        </span>
+      </label>
+      <label class="row" data-field="key">
+        <span class="row-label">API 密钥</span>
+        <span class="row-control">
+          <input type="password" id="provider-key" spellcheck="false" autocomplete="off">
+          <span class="hint">只保存在这台电脑上。</span>
+        </span>
+      </label>
+      <label class="row" data-field="azureEndpoint">
+        <span class="row-label">Azure 端点</span>
+        <span class="row-control"><input type="text" data-setting="azureEndpoint" placeholder="https://host.cognitiveservices.azure.com" spellcheck="false" autocomplete="off"></span>
+      </label>
+      <label class="row" data-field="minimaxRegion">
+        <span class="row-label">MiniMax 区域</span>
+        <span class="row-control">
+          <select data-setting="minimaxRegion">
+            <option value="global_en">国际</option>
+            <option value="cn_zh">中国</option>
+          </select>
+        </span>
+      </label>
+      <label class="row" data-field="ollamaUrl">
+        <span class="row-label">Ollama 地址</span>
+        <span class="row-control"><input type="text" data-setting="apiKeys.ollama" placeholder="http://localhost:11434" spellcheck="false" autocomplete="off"></span>
+      </label>
+      <label class="row">
+        <span class="row-label">回答模型</span>
+        <span class="row-control"><input type="text" id="model" list="model-suggestions" spellcheck="false" autocomplete="off"><datalist id="model-suggestions"></datalist></span>
+      </label>
+      <label class="row">
+        <span class="row-label">听写</span>
+        <span class="row-control"><select id="stt-provider" data-setting="sttProvider"></select></span>
+      </label>
+      <label class="row" id="stt-key-row" hidden>
+        <span class="row-label" id="stt-key-label"></span>
+        <span class="row-control"><input type="password" id="stt-key" spellcheck="false" autocomplete="off"></span>
+      </label>
+      <div class="row">
+        <span class="row-label">听写语言</span>
+        <span class="row-control">
+          <span class="segmented" data-setting="sttLanguage">
+            <label><input type="radio" name="sttLanguage" value="zh"><span>中文</span></label>
+            <label><input type="radio" name="sttLanguage" value="en"><span>English</span></label>
+            <label><input type="radio" name="sttLanguage" value="auto"><span>自动识别</span></label>
+          </span>
+        </span>
+      </div>
+      <div class="row" id="whisper-row" hidden>
+        <span class="row-label">本地模型</span>
+        <span class="row-control" id="whisper-section"></span>
+      </div>
+      <div class="row" id="callers-row" hidden>
+        <span class="row-label">助手访问</span>
+        <span class="row-control" id="callers"></span>
+      </div>
+    </section>
+
+    <section class="page" data-page="profile" hidden>
+      <h1>我的资料</h1>
+      <div class="row">
+        <span class="row-label row-label-stack">
+          <span>简历</span>
+          <button type="button" class="button" id="import-resume" data-icon="upload">导入</button>
+        </span>
+        <span class="row-control">
+          <textarea data-setting="resumeText" rows="6" placeholder="粘贴简历全文，或点左侧「导入」选择 PDF / Word"></textarea>
+          <span class="hint" id="import-status"></span>
+        </span>
+      </div>
+      <label class="row">
+        <span class="row-label">目标岗位</span>
+        <span class="row-control"><textarea data-setting="jobDescription" rows="4" placeholder="粘贴职位描述（JD），回答会往这个岗位上靠"></textarea></span>
+      </label>
+      <label class="row">
+        <span class="row-label">补充说明</span>
+        <span class="row-control">
+          <textarea data-setting="profileNotes" rows="6" placeholder="想让 AI 知道的都写这里：离职原因、为什么选这家、期望薪资、想重点讲的经历、准备反问的问题……"></textarea>
+          <span class="hint">都是选填，填得越多回答越像你。</span>
+        </span>
+      </label>
+    </section>
+
+    <section class="page" data-page="answer" hidden>
+      <h1>翻译与回答</h1>
+      <div class="row">
+        <span class="row-label">自动生成</span>
+        <span class="row-control">
+          <label class="switch"><input type="checkbox" data-setting="autoAnswer" aria-label="自动生成"><span></span></label>
+          <span class="hint">对方说话停顿后自动翻译，识别到问题时生成参考回答。关掉后按 ⇧⌘↵ 手动生成。</span>
+        </span>
+      </div>
+      <div class="row">
+        <span class="row-label">中文翻译</span>
+        <span class="row-control">
+          <label class="switch"><input type="checkbox" data-setting="translationEnabled" aria-label="中文翻译"><span></span></label>
+          <span class="hint">将对方的发言分段翻译成中文，包括陈述和提问，默认开启。外语面试请在「连接」页将听写语言设为 English 或自动识别。</span>
+        </span>
+      </div>
+      <div class="row">
+        <span class="row-label">中文参考回答</span>
+        <span class="row-control">
+          <label class="switch"><input type="checkbox" data-setting="answerEnabled" aria-label="中文参考回答"><span></span></label>
+          <span class="hint">根据问题生成中文参考回答，默认开启。中文和英文参考回答至少要开启一项。</span>
+        </span>
+      </div>
+      <div class="row">
+        <span class="row-label">英文参考回答</span>
+        <span class="row-control">
+          <label class="switch"><input type="checkbox" data-setting="englishAnswerEnabled" aria-label="英文参考回答"><span></span></label>
+          <span class="hint">根据问题生成英文参考回答，默认关闭。</span>
+          <span class="hint error" id="answer-settings-error" role="alert" hidden></span>
+        </span>
+      </div>
+      <div class="row">
+        <span class="row-label">英文表达</span>
+        <span class="row-control">
+          <span class="segmented" data-setting="englishStyle">
+            <label><input type="radio" name="englishStyle" value="simple"><span>简单清楚</span></label>
+            <label><input type="radio" name="englishStyle" value="natural"><span>自然表达</span></label>
+          </span>
+          <span class="hint">仅影响英文参考回答，默认简单清楚。</span>
+        </span>
+      </div>
+      <div class="row">
+        <span class="row-label">回答长度</span>
+        <span class="row-control">
+          <span class="segmented" data-setting="answerLength">
+            <label><input type="radio" name="answerLength" value="short"><span>简短</span></label>
+            <label><input type="radio" name="answerLength" value="standard"><span>标准</span></label>
+            <label><input type="radio" name="answerLength" value="detailed"><span>详细</span></label>
+          </span>
+          <span class="hint">简短约 20 秒能说完，详细约 1 分钟。</span>
+        </span>
+      </div>
+      <div class="row">
+        <span class="row-label">字号</span>
+        <span class="row-control">
+          <span class="segmented" data-setting="fontSize">
+            <label><input type="radio" name="fontSize" value="small"><span>小</span></label>
+            <label><input type="radio" name="fontSize" value="medium"><span>中</span></label>
+            <label><input type="radio" name="fontSize" value="large"><span>大</span></label>
+          </span>
+        </span>
+      </div>
+      <label class="row">
+        <span class="row-label">说话风格</span>
+        <span class="row-control"><textarea data-setting="aiRules" rows="4" maxlength="2000" placeholder="选填，比如：口语一点、少用术语、多举数字"></textarea></span>
+      </label>
+    </section>
+  </main>
+</body>
+</html>

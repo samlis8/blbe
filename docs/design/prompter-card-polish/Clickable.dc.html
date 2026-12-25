@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 1120px; height: 700px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 40px 0; box-sizing: border-box; overflow: hidden; background: linear-gradient(160deg, #13161d 0%, #0b0d12 100%);">
+<div style="display: flex; flex-direction: column; gap: 28px; width: 1040px;">
+  <div style="display: flex; flex-direction: column; gap: 6px;">
+    <span style="font-size: 20px; font-weight: 600; color: rgba(255,255,255,0.92);">卡片上什么能点</span>
+    <span style="font-size: 14px; color: rgba(255,255,255,0.45);">规则只有一条：长得像按钮的才能点，其余都是拖动面。平时卡片上没有任何按钮。</span>
+  </div>
+  <div style="display: flex; gap: 48px; align-items: flex-start;">
+    <div style="display: flex; flex-direction: column; gap: 18px; width: 460px;">
+    <div style="display: flex; align-items: flex-start; gap: 12px;">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"></path><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92);">整张卡片：按住拖动</span>
+        <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">光标是抓手，按下变成抓紧。文字、状态、空白处都一样，松手记住位置。</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 12px;">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><rect x="5" y="2" width="14" height="20" rx="7"></rect><path d="M12 6v4"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92);">回答区：滚轮翻看</span>
+        <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">触控板或滚轮上下翻，不需要点。</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 12px;">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92);">状态行：只读</span>
+        <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">收听中、计时、「屏幕共享不可见」都只是告诉你现在的情况。</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 12px;">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: rgba(60,131,245,0.85); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M22 14a8 8 0 0 1-8 8"></path><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"></path><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"></path><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92);">按钮：唯一能点的东西</span>
+        <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">只在需要你处理时出现（没连接 AI、第三方请求授权），蓝色实心、手形光标。</span>
+      </div>
+    </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <span style="font-size: 12px; color: rgba(255,255,255,0.45);">唯一会出现按钮的时候</span>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box; width: 500px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <div style="display: flex; flex-direction: column; gap: 2px;">
+      <span style="font-size: 17px; font-weight: 600; color: rgba(255,255,255,0.95);">还没连接 AI</span>
+      <span style="font-size: 13px; color: rgba(255,255,255,0.45);">填一个 OpenRouter 密钥，就能开始听和回答</span>
+    </div>
+    <span style="display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; background: #3C83F5; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 2px 10px rgba(60,131,245,0.45), 0 0 0 3px rgba(60,131,245,0.35); cursor: pointer;">去设置</span>
+  </div>
+</div>
+    </div>
+  </div>
+  <div style="height: 1px; background: rgba(255,255,255,0.08);"></div>
+  <div style="display: flex; gap: 64px; align-items: flex-start;">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <span style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92);">「已隐身」改成说明性状态</span>
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+          <span style="color: rgba(255,255,255,0.45);">现在</span>
+          <div style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(20,22,28,0.72); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.45);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>已隐身</span></div>
+        </div>
+        <span style="color: rgba(255,255,255,0.45); font-size: 16px;">→</span>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+          <span style="color: rgba(255,255,255,0.45);">改为</span>
+          <div style="display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(20,22,28,0.72); border: 1px solid rgba(255,255,255,0.12);"><div style="display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.45); cursor: grab;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>屏幕共享不可见</span></div></div>
+        </div>
+      </div>
+      <span style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45); max-width: 460px;">「已隐身」读起来像一个能开关的模式，所以会被当按钮点。改成描述事实的一句话，字号和颜色跟计时一样弱，悬停不变色，光标仍是抓手。开关不放在卡片上。</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <span style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92);">滚动条</span>
+      <div style="display: flex; align-items: stretch; gap: 28px;">
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: rgba(255,255,255,0.45);">
+          <span>平时</span>
+          <div style="width: 40px; height: 120px; border-radius: 10px; background: rgba(20,22,28,0.72); border: 1px solid rgba(255,255,255,0.12); display: flex; justify-content: flex-end; padding: 10px 6px; box-sizing: border-box;"><div style="width: 4px; height: 44px; margin-top: 18px; border-radius: 999px; background: rgba(255,255,255,0.22);"></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: rgba(255,255,255,0.45);">
+          <span>悬停</span>
+          <div style="width: 40px; height: 120px; border-radius: 10px; background: rgba(20,22,28,0.72); border: 1px solid rgba(255,255,255,0.12); display: flex; justify-content: flex-end; padding: 10px 5px; box-sizing: border-box;"><div style="width: 6px; height: 44px; margin-top: 18px; border-radius: 999px; background: rgba(255,255,255,0.36);"></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.7; color: rgba(255,255,255,0.45); max-width: 300px;">
+          <span style="color: rgba(255,255,255,0.8);">细、浅、不占位</span>
+          <span>4px 圆头滑块，白 22%；悬停变 6px、白 36%。没有轨道底色，内容右侧留 14px 不被遮挡。</span>
+          <span>内容超出时，上下边缘各 28px 渐隐，提示还有内容；新回答来了自动回到最新。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

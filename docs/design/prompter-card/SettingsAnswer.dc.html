@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 900px; height: 640px; display: flex; align-items: center; justify-content: center; background: radial-gradient(70% 70% at 20% 10%, #1d2433 0%, rgba(29,36,51,0) 70%), linear-gradient(160deg, #13161d 0%, #0b0d12 100%);">
+  <div style="width: 780px; height: 560px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #1c1d22; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 30px 80px rgba(0,0,0,0.55);">
+    <div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid rgba(255,255,255,0.06);">
+      <div style="display: flex; gap: 8px;">
+        <span style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f57;"></span>
+        <span style="width: 12px; height: 12px; border-radius: 50%; background: #febc2e;"></span>
+        <span style="width: 12px; height: 12px; border-radius: 50%; background: #28c840;"></span>
+      </div>
+      <div style="flex: 1; margin-right: 52px; text-align: center; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.78);">cue 设置</div>
+    </div>
+    <div style="flex: 1; display: flex; min-height: 0;">
+      <div style="width: 168px; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; background: rgba(255,255,255,0.025); border-right: 1px solid rgba(255,255,255,0.06);">
+      <div style="display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px; border-radius: 7px; font-size: 14px; color: rgba(255,255,255,0.72);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></svg>
+        <span>连接</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px; border-radius: 7px; font-size: 14px; color: rgba(255,255,255,0.72);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M18 20a6 6 0 0 0-12 0"></path><circle cx="12" cy="10" r="4"></circle><circle cx="12" cy="12" r="10"></circle></svg>
+        <span>我的资料</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px; border-radius: 7px; font-size: 14px; background: rgba(60,131,245,0.24); color: #ffffff;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M13 8H7"></path><path d="M17 12H7"></path></svg>
+        <span>回答</span>
+      </div>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 26px 32px; min-width: 0;">
+        <div style="font-size: 20px; font-weight: 600; color: rgba(255,255,255,0.95);">回答</div>
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="width: 84px; flex-shrink: 0; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">自动回答</div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+            <div style="width: 38px; height: 22px; display: flex; align-items: center; justify-content: flex-end; padding: 2px; box-sizing: border-box; border-radius: 999px; background: #3C83F5; align-self: flex-start;"><span style="width: 18px; height: 18px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.4);"></span></div>
+            <div style="font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.4);">对方问完、停顿一下，就自动出回答。关掉后按 ⇧⌘↵ 才回答。</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="width: 84px; flex-shrink: 0; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">回答长度</div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+            <div style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,0.06); align-self: flex-start;"><span style="display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; color: rgba(255,255,255,0.68);">简短</span><span style="display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; background: rgba(255,255,255,0.16); color: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.3);">标准</span><span style="display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; color: rgba(255,255,255,0.68);">详细</span></div>
+            <div style="font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.4);">简短约 20 秒能说完，详细约 1 分钟。</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="width: 84px; flex-shrink: 0; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">字号</div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+            <div style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,0.06); align-self: flex-start;"><span style="display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; color: rgba(255,255,255,0.68);">小</span><span style="display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; background: rgba(255,255,255,0.16); color: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.3);">中</span><span style="display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; color: rgba(255,255,255,0.68);">大</span></div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="width: 84px; flex-shrink: 0; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">说话风格</div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+            <div style="height: 64px; padding: 8px 10px; box-sizing: border-box; border-radius: 7px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.12); font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.35); overflow: hidden;">选填，比如：口语一点、少用术语、多举数字</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

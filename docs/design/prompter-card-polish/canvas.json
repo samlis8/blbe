@@ -1,0 +1,82 @@
+{
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "主稿"
+    },
+    {
+      "id": "page-2",
+      "name": "备选方向"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 760,
+      "h": 600,
+      "title": "1 已回答 · 长内容带滚动条",
+      "page": "page-1"
+    },
+    {
+      "file": "Streaming.dc.html",
+      "x": 840,
+      "y": 0,
+      "w": 760,
+      "h": 400,
+      "title": "2 正在回答",
+      "page": "page-1"
+    },
+    {
+      "file": "Listening.dc.html",
+      "x": 840,
+      "y": 520,
+      "w": 760,
+      "h": 220,
+      "title": "3 收听中 · 还没有问题",
+      "page": "page-1"
+    },
+    {
+      "file": "IconVariants.dc.html",
+      "x": 0,
+      "y": 860,
+      "w": 1280,
+      "h": 900,
+      "title": "4 面试官的话 · 图标四个版本",
+      "page": "page-1"
+    },
+    {
+      "file": "Clickable.dc.html",
+      "x": 1360,
+      "y": 860,
+      "w": 1120,
+      "h": 700,
+      "title": "5 什么能点 · 隐身状态 · 滚动条",
+      "page": "page-1"
+    },
+    {
+      "file": "QuestionStyles.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1320,
+      "h": 460,
+      "title": "当时的三个方向（A / B / C）",
+      "page": "page-2"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "brief",
+      "x": 1680,
+      "y": 0,
+      "w": 320,
+      "page": "page-1",
+      "text": "这一版：\n1. 面试官的话用方案 B 的浅底条，去掉「面试官」文字，只留图标。4 号板有四个图标版本，已选 B4 声波方标，App 已按此实现。\n2. 「已隐身」改成「屏幕共享不可见」，只读状态，不像按钮。\n3. 滚动条换成 4px 浅色细条，上下渐隐提示还有内容。\n整张卡片可拖动；按钮只在需要你处理时出现。"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "page-1"
+  }
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 1320px; height: 460px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 40px 0; box-sizing: border-box; overflow: hidden; background: linear-gradient(160deg, #13161d 0%, #0b0d12 100%);">
+<div style="display: flex; flex-direction: column; gap: 24px; width: 1240px;">
+  <div style="display: flex; flex-direction: column; gap: 6px;">
+    <span style="font-size: 20px; font-weight: 600; color: rgba(255,255,255,0.92);">面试官的话 vs 我的回答</span>
+    <span style="font-size: 14px; color: rgba(255,255,255,0.45);">已选 B，并去掉「面试官」文字只留图标（见第一页）。这里保留当时的三个方向作对比。</span>
+  </div>
+  <div style="display: flex; gap: 50px;">
+  <div style="display: flex; flex-direction: column; gap: 14px; width: 380px;">
+    <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.92);">A · 暖色字</span></div>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box; width: 380px; padding: 14px 18px 16px;">
+  <div style="display: flex; flex-direction: column; gap: 2px;">
+    <span style="font-size: 12px; color: oklch(0.86 0.06 70); opacity: 0.75;">面试官</span>
+    <div style="font-size: 15px; line-height: 1.5; color: oklch(0.86 0.06 70);">你为什么从上一家公司离职？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>团队进入<strong style="color: #ffffff; font-weight: 600;">稳定期</strong>，想挑战更大规模</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>看好贵司方向，和岗位<strong style="color: #ffffff; font-weight: 600;">高度匹配</strong></span>
+    </div>
+  </div>
+</div>
+    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.6;">
+      <span style="color: rgba(255,255,255,0.8);">面试官的话用暖沙色，回答保持白色和蓝点，靠颜色一眼区分。</span>
+      <span style="color: rgba(255,255,255,0.45);">代价：只靠颜色区分，扫视快但对色弱不友好；暖色要避开错误提示的琥珀色。</span>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; width: 380px;">
+    <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.92);">B · 浅底标签条</span><span style="padding: 2px 8px; border-radius: 999px; background: rgba(60,131,245,0.18); color: #9cc2fb; font-size: 11px; font-weight: 600;">推荐</span></div>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box; width: 380px; padding: 14px 18px 16px;">
+  <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05);">
+    <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(255,255,255,0.45);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path></svg><span>面试官</span></div>
+    <div style="font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.78);">你为什么从上一家公司离职？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>团队进入<strong style="color: #ffffff; font-weight: 600;">稳定期</strong>，想挑战更大规模</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>看好贵司方向，和岗位<strong style="color: #ffffff; font-weight: 600;">高度匹配</strong></span>
+    </div>
+  </div>
+</div>
+    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.6;">
+      <span style="color: rgba(255,255,255,0.8);">问题放在一条很淡的底色条里，带「面试官」小标签；回答直接在卡片上。</span>
+      <span style="color: rgba(255,255,255,0.45);">代价：多一层底色，卡片略重一点；但不靠颜色也能分清，长问题也好读。</span>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; width: 380px;">
+    <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.92);">C · 问答前缀</span></div>
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box; width: 380px; padding: 14px 18px 16px;">
+  <div style="display: flex; align-items: flex-start; gap: 10px;">
+    <span style="width: 20px; height: 20px; border-radius: 6px; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.58); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">问</span>
+    <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.58);">你为什么从上一家公司离职？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>团队进入<strong style="color: #ffffff; font-weight: 600;">稳定期</strong>，想挑战更大规模</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>看好贵司方向，和岗位<strong style="color: #ffffff; font-weight: 600;">高度匹配</strong></span>
+    </div>
+  </div>
+</div>
+    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.6;">
+      <span style="color: rgba(255,255,255,0.8);">问题前加一个「问」字徽标，回答不变，像提词器里的 Q/A 标记。</span>
+      <span style="color: rgba(255,255,255,0.45);">代价：最省空间；但徽标是新元素，要和状态点区分开，容易显得像按钮。</span>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

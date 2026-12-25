@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 760px; height: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0 0; box-sizing: border-box; overflow: hidden; background: radial-gradient(55% 60% at 28% 78%, #283042 0%, rgba(40,48,66,0) 70%), radial-gradient(45% 55% at 76% 70%, #33291f 0%, rgba(51,41,31,0) 70%), linear-gradient(180deg, #151923 0%, #0c0f15 100%);">
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.45);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E;"></span>
+      <span style="color: rgba(255,255,255,0.8); font-weight: 500;">收听中</span>
+      <span>·</span><span style="font-variant-numeric: tabular-nums;">12:34</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.45); cursor: grab;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>屏幕共享不可见</span></div>
+  </div>
+  <div style="display: flex; gap: 10px; height: 470px; margin-right: -14px; flex-shrink: 0;">
+    <div style="flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 16px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);">
+  <div style="display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); opacity: 0.45;">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05);">
+    <span style="width: 24px; height: 24px; border-radius: 7px; background: oklch(0.86 0.06 70 / 0.16); color: oklch(0.86 0.06 70); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg></span>
+    <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.78);">你为什么从上一家公司离职？</div>
+  </div>
+    <div style="font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">原团队业务进入稳定期，我想去更大规模的系统里继续成长……</div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05);">
+    <span style="width: 24px; height: 24px; border-radius: 7px; background: oklch(0.86 0.06 70 / 0.16); color: oklch(0.86 0.06 70); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M2 10v3"></path><path d="M6 6v11"></path><path d="M10 3v18"></path><path d="M14 8v7"></path><path d="M18 5v13"></path><path d="M22 10v3"></path></svg></span>
+    <div style="font-size: 15px; line-height: 1.5; color: rgba(255,255,255,0.78);">说说你做过最有挑战的一个项目，你在里面具体负责什么？</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span><strong style="color: #ffffff; font-weight: 600;">订单系统重构</strong>：单体拆成 6 个服务，峰值 QPS 从 3 千到 2 万</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>我负责<strong style="color: #ffffff; font-weight: 600;">拆分方案和数据迁移</strong>，全程零停机切换</span>
+    </div>
+    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8);">
+      <span style="width: 5px; height: 5px; margin-top: 11px; border-radius: 50%; background: #3C83F5; flex-shrink: 0;"></span>
+      <span>上线后<strong style="color: #ffffff; font-weight: 600;">故障率降 70%</strong>，发布从每周一次变成每天</span>
+    </div>
+  </div>
+  <div style="height: 1px; background: rgba(255,255,255,0.08); flex-shrink: 0;"></div>
+  <div style="font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.92); text-wrap: pretty;">我印象最深的是去年的订单系统重构。当时单体服务一到大促就扛不住，我负责整体拆分方案和数据迁移。我们先按业务边界拆成 6 个服务，再用<strong style="color: #ffffff; font-weight: 600;">双写加对账</strong>的方式把历史数据迁过去，切换当天没有停机。上线之后峰值 QPS 从三千提到两万，故障率降了七成，发布也从每周一次变成每天都能发。这个项目让我真正理解了怎么在不停业务的前提下做大改造。</div>
+    </div>
+    <div style="width: 4px; flex-shrink: 0; display: flex; flex-direction: column;">
+      <div style="height: 132px; margin-top: 168px; border-radius: 999px; background: rgba(255,255,255,0.22);"></div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

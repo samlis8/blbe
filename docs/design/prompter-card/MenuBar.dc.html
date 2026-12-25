@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 760px; height: 440px; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(70% 70% at 20% 10%, #1d2433 0%, rgba(29,36,51,0) 70%), linear-gradient(160deg, #13161d 0%, #0b0d12 100%);">
+  <div style="height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 14px; background: rgba(28,30,36,0.78); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); font-size: 13px; color: rgba(255,255,255,0.88);">
+    <div style="display: flex; align-items: center; justify-content: center; width: 30px; height: 20px; border-radius: 5px; background: rgba(255,255,255,0.18); color: #ffffff;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 12 6.5 8.2a6.6 6.6 0 0 1 5.5-2.9V12z" fill="currentColor"></path><path d="M12 12 15.8 6.5a6.6 6.6 0 0 1 2.9 5.5H12z" fill="currentColor" opacity="0.72"></path><path d="M12 12 17.5 15.8a6.6 6.6 0 0 1-5.5 2.9V12z" fill="currentColor" opacity="0.5"></path><path d="M12 12 8.2 17.5a6.6 6.6 0 0 1-2.9-5.5H12z" fill="currentColor" opacity="0.85"></path></svg></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"></rect><line x1="22" x2="22" y1="11" y2="13"></line><line x1="6" x2="6" y1="11" y2="13"></line><line x1="10" x2="10" y1="11" y2="13"></line></svg>
+    <span style="width: 140px; text-align: right; font-variant-numeric: tabular-nums;">9月16日 周三 17:42</span>
+  </div>
+  <div style="display: flex; align-items: flex-start; padding-top: 4px;">
+    <div style="width: 468px; flex-shrink: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 18px 0 0 40px; font-size: 13px;">
+      <span style="font-size: 12px; color: rgba(255,255,255,0.35);">菜单栏图标的形状就是状态</span>
+      <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.55);">
+        <span style="display: flex; color: rgba(255,255,255,0.85);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 12 6.5 8.2a6.6 6.6 0 0 1 5.5-2.9V12z" fill="currentColor"></path><path d="M12 12 15.8 6.5a6.6 6.6 0 0 1 2.9 5.5H12z" fill="currentColor" opacity="0.72"></path><path d="M12 12 17.5 15.8a6.6 6.6 0 0 1-5.5 2.9V12z" fill="currentColor" opacity="0.5"></path><path d="M12 12 8.2 17.5a6.6 6.6 0 0 1-2.9-5.5H12z" fill="currentColor" opacity="0.85"></path></svg></span>
+        <span>收听中</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.55);">
+        <span style="display: flex; color: rgba(255,255,255,0.85);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"></circle><rect x="8.6" y="7.5" width="2.4" height="9" rx="0.8" fill="currentColor"></rect><rect x="13" y="7.5" width="2.4" height="9" rx="0.8" fill="currentColor"></rect></svg></span>
+        <span>已暂停</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.55);">
+        <span style="display: flex; color: rgba(255,255,255,0.85);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"></circle><rect x="10.9" y="6.5" width="2.2" height="7.5" rx="1.1" fill="currentColor"></rect><circle cx="12" cy="16.9" r="1.4" fill="currentColor"></circle></svg></span>
+        <span>出错了</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.55);">
+        <span style="display: flex; color: rgba(255,255,255,0.85);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"></circle><g opacity="0.4"><path d="M12 12 6.5 8.2a6.6 6.6 0 0 1 5.5-2.9V12z" fill="currentColor"></path><path d="M12 12 15.8 6.5a6.6 6.6 0 0 1 2.9 5.5H12z" fill="currentColor" opacity="0.72"></path><path d="M12 12 17.5 15.8a6.6 6.6 0 0 1-5.5 2.9V12z" fill="currentColor" opacity="0.5"></path><path d="M12 12 8.2 17.5a6.6 6.6 0 0 1-2.9-5.5H12z" fill="currentColor" opacity="0.85"></path></g></svg></span>
+        <span>未开始 / 还没连接</span>
+      </div>
+    </div>
+    <div style="width: 250px; display: flex; flex-direction: column; padding: 5px; border-radius: 10px; background: rgba(34,36,42,0.86); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 18px 50px rgba(0,0,0,0.5);">
+      <div style="display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; font-size: 12px; color: rgba(255,255,255,0.45);">
+        <span style="width: 7px; height: 7px; border-radius: 50%; background: #22C55E;"></span>
+        <span>收听中</span>
+      </div>
+      <div style="height: 1px; margin: 5px 10px; background: rgba(255,255,255,0.1);"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 10px; border-radius: 5px; font-size: 13px; background: #3C83F5; color: #ffffff;">
+        <span>暂停收听</span>
+        <span style="color: rgba(255,255,255,0.85); letter-spacing: 0.08em;">⌥⌘P</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 10px; border-radius: 5px; font-size: 13px; color: rgba(255,255,255,0.9);">
+        <span>隐藏面板</span>
+        <span style="color: rgba(255,255,255,0.42); letter-spacing: 0.08em;">⇧⌘/</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 10px; border-radius: 5px; font-size: 13px; color: rgba(255,255,255,0.9);">
+        <span>立即回答</span>
+        <span style="color: rgba(255,255,255,0.42); letter-spacing: 0.08em;">⇧⌘↵</span>
+      </div>
+      <div style="height: 1px; margin: 5px 10px; background: rgba(255,255,255,0.1);"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 10px; border-radius: 5px; font-size: 13px; color: rgba(255,255,255,0.9);">
+        <span>设置…</span>
+        <span style="color: rgba(255,255,255,0.42); letter-spacing: 0.08em;">⌘,</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 10px; border-radius: 5px; font-size: 13px; color: rgba(255,255,255,0.9);">
+        <span>退出 cue</span>
+        <span style="color: rgba(255,255,255,0.42); letter-spacing: 0.08em;">⌘Q</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

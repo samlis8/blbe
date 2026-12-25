@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.22), 0 0 16px rgba(60,131,245,0.14); } 50% { box-shadow: 0 16px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(60,131,245,0.5), 0 0 30px rgba(60,131,245,0.3); } }
+    .pulse { animation: glow 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.16em; background: #3C83F5; animation: blink 1s steps(1) infinite; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .bar { transform-origin: center; animation: bar 0.9s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 760px; height: 220px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0 0; box-sizing: border-box; overflow: hidden; background: radial-gradient(55% 60% at 28% 78%, #283042 0%, rgba(40,48,66,0) 70%), radial-gradient(45% 55% at 76% 70%, #33291f 0%, rgba(51,41,31,0) 70%), linear-gradient(180deg, #151923 0%, #0c0f15 100%);">
+<div style="width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; border-radius: 22px; background: rgba(20,22,28,0.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10); cursor: grab; box-sizing: border-box;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: rgba(255,255,255,0.45);">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #22C55E;"></span>
+      <span style="color: rgba(255,255,255,0.8); font-weight: 500;">收听中</span>
+      <div style="display: flex; align-items: center; gap: 3px; height: 14px;"><span class="bar" style="width: 3px; height: 14px; border-radius: 2px; background: #22C55E; animation-delay: 0s;"></span><span class="bar" style="width: 3px; height: 14px; border-radius: 2px; background: #22C55E; animation-delay: 0.15s;"></span><span class="bar" style="width: 3px; height: 14px; border-radius: 2px; background: #22C55E; animation-delay: 0.3s;"></span><span class="bar" style="width: 3px; height: 14px; border-radius: 2px; background: #22C55E; animation-delay: 0.45s;"></span><span class="bar" style="width: 3px; height: 14px; border-radius: 2px; background: #22C55E; animation-delay: 0.2s;"></span></div><span>·</span><span style="font-variant-numeric: tabular-nums;">00:16</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,0.45); cursor: grab;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg><span>屏幕共享不可见</span></div>
+  </div>
+  <div style="font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.45);">对方说完问题后，这里会自动出现回答</div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

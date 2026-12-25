@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; font-family: -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #0c0e13; }
+    a { color: #7fb0f9; } a:hover { color: #a8ccff; }
+    @keyframes live { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.24); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.06); } }
+    .live { animation: live 2s ease-in-out infinite; }
+  </style>
+</helmet>
+<div style="width: 900px; height: 640px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 0 0; box-sizing: border-box; overflow: hidden; background: linear-gradient(160deg, #13161d 0%, #0b0d12 100%);">
+<div style="width: 780px; height: 560px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #1c1d22; border: 0.5px solid rgba(255,255,255,0.18); box-shadow: 0 24px 60px rgba(0,0,0,0.5);">
+  <div style="height: 28px; display: flex; align-items: center; padding: 0 12px; gap: 8px; background: #26272d; border-bottom: 1px solid rgba(0,0,0,0.4); flex-shrink: 0;">
+    <span style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f57;"></span>
+    <span style="width: 12px; height: 12px; border-radius: 50%; background: #febc2e;"></span>
+    <span style="width: 12px; height: 12px; border-radius: 50%; background: #28c840;"></span>
+    <span style="flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); margin-right: 52px;">cue 设置</span>
+  </div>
+  <div style="flex: 1; display: flex; min-height: 0;">
+    <div style="width: 190px; display: flex; flex-direction: column; padding: 14px 10px; background: rgba(255,255,255,0.025); border-right: 1px solid rgba(255,255,255,0.06); box-sizing: border-box;">
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 12px 7px 10px; border-radius: 7px; font-size: 14px; background: rgba(60,131,245,0.24); color: #fff;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></svg><span>连接</span></div>
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 12px 7px 10px; border-radius: 7px; font-size: 14px; color: rgba(255,255,255,0.72);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M18 20a6 6 0 0 0-12 0"></path><circle cx="12" cy="10" r="4"></circle><circle cx="12" cy="12" r="10"></circle></svg><span>我的资料</span></div>
+        <div style="display: flex; align-items: center; gap: 9px; padding: 7px 12px 7px 10px; border-radius: 7px; font-size: 14px; color: rgba(255,255,255,0.72);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M13 8H7"></path><path d="M17 12H7"></path></svg><span>回答</span></div>
+      </div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 26px 32px; box-sizing: border-box;">
+      <span style="font-size: 20px; font-weight: 600; color: rgba(255,255,255,0.95);">连接</span>
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <span style="flex: 0 0 84px; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">服务商</span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;"><div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); font: 13px -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif;"><span>OpenRouter</span><span style="color: rgba(255,255,255,0.6); display: flex;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m6 9 6 6 6-6"></path></svg></span></div><span style="font-size: 12px; color: rgba(255,255,255,0.4);">一个 OpenRouter 密钥同时负责回答和听写。</span></div>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <span style="flex: 0 0 84px; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">API 密钥</span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;"><div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.28); color: rgba(255,255,255,0.85); font: 13px 'SF Mono', ui-monospace, Menlo, monospace;"><span>••••••••••••••••••••••••••••••</span></div><span style="font-size: 12px; color: rgba(255,255,255,0.4);">只保存在这台电脑上。</span></div>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <span style="flex: 0 0 84px; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">回答模型</span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;"><div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.28); color: rgba(255,255,255,0.85); font: 13px 'SF Mono', ui-monospace, Menlo, monospace;"><span>deepseek/deepseek-v4.1-flash</span></div></div>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <span style="flex: 0 0 84px; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">听写</span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;"><div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); font: 13px -apple-system, 'PingFang SC', 'SF Pro Text', system-ui, sans-serif;"><span>OpenRouter</span><span style="color: rgba(255,255,255,0.6); display: flex;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m6 9 6 6 6-6"></path></svg></span></div></div>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <span style="flex: 0 0 84px; padding-top: 7px; font-size: 13px; color: rgba(255,255,255,0.6);">听写语言</span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;"><div style="display: inline-flex; align-self: flex-start; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,0.06); font-size: 13px;"><span style="padding: 4px 14px; border-radius: 6px; background: rgba(255,255,255,0.16); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.3);">中文</span><span style="padding: 4px 14px; color: rgba(255,255,255,0.68);">English</span><span style="padding: 4px 14px; color: rgba(255,255,255,0.68);">自动识别</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

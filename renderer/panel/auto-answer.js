@@ -1,0 +1,154 @@
+// Decides when to answer: after the interviewer pauses on a finished question.
+
+// Silence after their speech ends (on top of the ~0.6 s the speech detector already waits).
+// Transcription takes about a second, so a transcript usually lands after the pause has
+// already passed and is answered at once.
+export const QUESTION_PAUSE_MS = 600;
+export const USER_ANSWERING_MS = 2000;
+
+export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask, setTimer = setTimeout, clearTimer = clearTimeout, now = Date.now }) {
+  let heard = '';
+  let queued = '';
+  let lastAnswered = '';
+  let timer = null;
+  let busy = false;
+  let enabled = true;
+  let translationEnabled = false;
+  let themSpeaking = false;
+  let silentSince = null;
+  let silentBeforeSound = null;
+
+  function cancelTimer() {
+    clearTimer(timer);
+    timer = null;
+  }
+
+  function armTimer() {
+    cancelTimer();
+    const silentFor = silentSince === null ? 0 : now() - silentSince;
+    timer = setTimer(onPause, Math.max(0, QUESTION_PAUSE_MS - silentFor));
+  }
+
+  // One transcript per line: each is its own clause for question detection.
+  function waiting() {
+    return [queued, heard].filter(Boolean).join('\n');
+  }
+
+  function clear() {
+    heard = '';
+    queued = '';
+    cancelTimer();
+  }
+
+  // Busy from the moment of asking: a second request before the answer starts would be
+  // dropped by the main process.
+  function answer(text, mode = 'answerThis') {
+    clear();
+    busy = true;
+    lastAnswered = text;
+    ask({ mode, text });
+  }
+
+  // Greetings and small talk around the question are left out of the request.
+  function cleaned(text) {
+    return questionText(text) || text;
+  }
+
+  // The answer on screen already covers a repeated question.
+  function answerUnlessRepeated(heardText) {
+    if (!translationEnabled && !isQuestion(heardText)) { clear(); return; }
+    // Translation must include statements and greetings, not just the question.
+    const text = translationEnabled ? heardText.trim() : cleaned(heardText);
+    const mode = translationEnabled && !isQuestion(heardText) ? 'translate' : 'answerThis';
+    if (isSameQuestion(text, lastAnswered)) clear();
+    else answer(text, mode);
+  }
+
+  function onPause() {
+    timer = null;
+    if (!enabled) return;
+    if (!waiting().trim()) return;
+    if (!translationEnabled && !queued && !isQuestion(heard)) return;
+    if (busy) {
+      queued = waiting();
+      heard = '';
+    } else {
+      answerUnlessRepeated(waiting());
+    }
+  }
+
+  return {
+    // The pause only counts once the interviewer has stopped talking: a transcript can
+    // land mid-sentence, and answering then would talk over the rest of the question.
+    // durationMs 0 marks a sound too short to be speech (a click): the silence before it still counts.
+    onThemSpeech(speaking, durationMs) {
+      themSpeaking = speaking;
+      if (speaking) {
+        silentBeforeSound = silentSince;
+        silentSince = null;
+        cancelTimer();
+        return;
+      }
+      silentSince = durationMs === 0 && silentBeforeSound !== null ? silentBeforeSound : now();
+      if (waiting()) armTimer();
+    },
+    onThemTranscript(text) {
+      heard = heard ? heard + '\n' + text : text;
+      if (!themSpeaking) armTimer();
+    },
+    // A long stretch of my own speech means I am already answering what they just said.
+    // A question already waiting for the current answer stays: people fill while they wait.
+    // If they were talking during that stretch, it is their voice from the speakers.
+    onYouSpeechEnd(durationMs) {
+      if (translationEnabled) return;
+      if (durationMs < USER_ANSWERING_MS) return;
+      if (themSpeaking || (silentSince !== null && now() - silentSince < durationMs)) return;
+      heard = '';
+      if (!queued) cancelTimer();
+    },
+    onAnswerStart() {
+      busy = true;
+    },
+    onAnswerEnd(ok = true) {
+      busy = false;
+      if (!ok) lastAnswered = '';
+      if (!queued) return;
+      if (!enabled) queued = '';
+      // If they are still talking, leave it for onThemSpeech(false) -> the pause timer -> onPause.
+      else if (!themSpeaking) answerUnlessRepeated(waiting());
+    },
+    answerNow() {
+      if (busy) return;
+      const text = waiting();
+      if (text.trim()) {
+        answer(cleaned(text));
+      } else {
+        busy = true;
+        lastAnswered = '';
+        ask({ mode: 'say', text: '' });
+      }
+    },
+    setEnabled(value) {
+      enabled = value;
+    },
+    setTranslationEnabled(value) {
+      translationEnabled = value;
+    },
+    reset() {
+      clear();
+      lastAnswered = '';
+      busy = false;
+      themSpeaking = false;
+      silentSince = null;
+      silentBeforeSound = null;
+    },
+    resetSession() {
+      clear();
+      lastAnswered = '';
+      busy = false;
+      themSpeaking = false;
+      silentSince = null;
+      silentBeforeSound = null;
+    }
+  };
+}

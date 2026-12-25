@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+  <title>blbe</title>
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <main id="card" class="card">
+    <header class="status" id="status">
+      <div class="status-main">
+        <span class="dot" id="status-dot"></span>
+        <span class="status-label" id="status-label"></span>
+        <span class="status-time" id="status-time"></span>
+        <span class="wave" id="status-wave" hidden><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="status-side">
+        <span class="stealth" id="stealth" hidden></span>
+        <div class="controls">
+          <button type="button" class="control" data-action="open-history" id="control-history" title="面试控制与历史"></button>
+          <button type="button" class="control" data-action="mock-interview" id="control-mock-interview" title="模拟真实面试" aria-label="模拟真实面试"></button>
+          <button type="button" class="control" data-action="stop-answer" id="control-stop" title="停止本次生成" hidden></button>
+          <button type="button" class="control" data-action="toggle-pause" id="control-pause"></button>
+          <button type="button" class="control" data-action="settings" id="control-settings" title="设置"></button>
+          <button type="button" class="control" data-action="hide" id="control-hide" title="隐藏面板 ⇧⌘/"></button>
+        </div>
+      </div>
+    </header>
+    <section class="notice" id="notice" role="status" aria-live="polite" hidden></section>
+    <section class="mock-interview" id="mock-interview" aria-label="真实面试模拟" hidden>
+      <header class="mock-header"><strong>真实面试模拟</strong><button type="button" class="button" id="mock-exit">退出</button></header>
+      <p class="mock-intro" id="mock-intro">模型会根据你的简历进行 5 轮文字提问。你可以手动输入回答；如需语音作答，请点击“开启语音输入”，听写结果会追加到答案框。语音会发送到听写服务；简历和回答会发送到所选 AI 服务商。</p>
+      <p class="mock-progress" id="mock-progress" role="status" aria-live="polite"></p>
+      <section class="mock-result" id="mock-result" hidden></section>
+      <div class="mock-history" id="mock-history"></div>
+      <article class="mock-current" id="mock-current">
+        <span class="mock-label">面试官</span>
+        <p class="mock-question" id="mock-question"></p>
+        <div class="mock-answer-toolbar">
+          <label class="mock-label" for="mock-answer">你的回答</label>
+          <button type="button" class="button" id="mock-voice-input" aria-pressed="false">开启语音输入</button>
+        </div>
+        <textarea id="mock-answer" rows="4" maxlength="20000" placeholder="可以直接输入；开启语音输入后，听写结果会追加到这里。"></textarea>
+      </article>
+      <p class="mock-error" id="mock-error" role="alert" hidden></p>
+      <div class="mock-actions">
+        <button type="button" class="button button-primary" id="mock-start">开始模拟</button>
+        <button type="button" class="button button-primary" id="mock-next" hidden>下一题</button>
+        <button type="button" class="button" id="mock-retry" hidden>重试</button>
+      </div>
+    </section>
+    <section class="answers" id="answers"></section>
+    <aside class="panel-drawer" id="panel-drawer" aria-label="面试控制与历史" hidden>
+      <header class="drawer-header"><strong>面试控制与历史</strong><button type="button" class="control" data-drawer-action="close" aria-label="关闭">×</button></header>
+      <section class="drawer-section">
+        <details id="recent-speech-details">
+          <summary>最近听到的对方文本</summary>
+          <p id="recent-speech" class="drawer-text">还没有内容</p>
+          <form class="recent-speech-editor" id="recent-speech-form"><input id="recent-speech-input" type="text" aria-label="修改最近听到的问题" placeholder="修改后优先重答"><button type="submit" class="item-action">修改重答</button></form>
+        </details>
+        <div class="drawer-actions">
+          <button type="button" class="button" data-drawer-action="answer-latest">优先回答最近一句</button>
+          <button type="button" class="button" data-drawer-action="stop-answer">停止本次生成</button>
+          <button type="button" class="button" data-drawer-action="return-latest">回到最新</button>
+        </div>
+      </section>
+      <section class="drawer-section">
+        <form class="drawer-save" id="history-save-form"><input id="history-title" type="text" maxlength="120" placeholder="本次面试标题（选填）"><button type="submit" class="button">保存本次</button></form>
+        <input id="history-search" type="search" placeholder="搜索已保存面试" aria-label="搜索已保存面试">
+        <p class="drawer-hint" id="history-message" role="status"></p>
+        <div id="history-list" class="history-list"></div>
+        <section id="history-record" class="history-record" hidden></section>
+        <section id="history-confirm" class="history-confirm" hidden></section>
+      </section>
+    </aside>
+    <section class="consent" id="consent" hidden>
+      <p class="consent-title" id="consent-title"></p>
+      <p class="consent-body" id="consent-body"></p>
+      <div class="consent-actions">
+        <button type="button" class="button" id="consent-deny">不允许</button>
+        <button type="button" class="button button-primary" id="consent-allow"></button>
+      </div>
+    </section>
+    <footer class="typed-question" id="typed-question">
+      <form class="typed-question-form" id="typed-question-form">
+        <span class="typed-question-icon" id="typed-question-icon" aria-hidden="true"></span>
+        <input id="typed-question-input" type="text" autocomplete="off" spellcheck="true" placeholder="输入问题，按回车回答" aria-label="手动输入问题">
+        <button type="submit" id="typed-question-submit" aria-label="生成回答"></button>
+      </form>
+    </footer>
+  </main>
+</body>
+</html>
