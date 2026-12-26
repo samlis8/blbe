@@ -44,6 +44,8 @@ blbe transcribes your microphone and system audio separately. When the other spe
 
 Under **Settings → Connection → 分任务设置模型**, you can enter separate model IDs for live translation, English answers and mock interviews. Each provider keeps its own overrides. Blank fields inherit the answer model. Mock questions and scoring share one model.
 
+**Earlier conversation context** is off by default. Enable **关联较早的对话** in **翻译与回答** to match keywords locally across the latest 200 turns of the active session. Up to three earlier excerpts of 320 characters each accompany the recent conversation sent to the answer model. This may increase input costs. No additional model request is made.
+
 While an answer streams, new speech can be translated separately. Follow-up questions are combined for the next answer. Stopping generation cancels both active streams and clears pending work.
 
 Chinese translation is optional. At least one answer language must remain enabled. With both answers enabled, a failed Chinese answer prevents the English version from running. A successful translation remains visible. Each enabled output can incur a separate model request.

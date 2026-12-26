@@ -83,6 +83,7 @@ function bootMain(options = {}) {
     './src/tray': { SHORTCUTS: {}, canTogglePause: () => true, canAnswerNow: () => true, createTray: ({ actions }) => { trayActions = actions; return { update() {}, destroy() {} }; } },
     './src/task-models': require('../src/task-models'),
     './src/feature-queue': options.featureQueue || require('../src/feature-queue'),
+    './src/session-manager': require('../src/session-manager'),
     './src/session-history': options.sessionHistory || require('../src/session-history'),
     './src/mock-interview-prompts': require('../src/mock-interview-prompts'),
     './src/interview-outputs': require('../src/interview-outputs'),
@@ -97,7 +98,7 @@ function bootMain(options = {}) {
   };
   const source = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
   const testHooks = {};
-  vm.runInNewContext(source + `\nObject.assign(testHooks, {routeAudio, requestCapture, setPaused, resetSession, flushChannel, buffers, state, answerItems, archiveTranscript, getSessionId: () => sessionId, getSttDisabled: () => sttDisabled, settingsWindow: () => settingsWin, attachSettings(window) {settingsWin=window; if(window)window.webContents.mainFrame={url:settingsUrl};} });`, {
+  vm.runInNewContext(source + `\nObject.assign(testHooks, {routeAudio, requestCapture, setPaused, resetSession, flushChannel, buffers, state, answerItems, archiveTranscript: liveSession.archiveTranscript, getSessionId: () => liveSession.id, getSttDisabled: () => sttDisabled, settingsWindow: () => settingsWin, attachSettings(window) {settingsWin=window; if(window)window.webContents.mainFrame={url:settingsUrl};} });`, {
     require: (id) => id === 'electron' ? electron : moduleStubs[id] || require(id),
     __dirname: path.join(__dirname, '..'), process: { platform: 'linux', env: {}, arch: 'x64' },
     console, setTimeout, clearTimeout, Buffer, AbortController, testHooks, settingsUrl: pathToFileURL(path.join(__dirname, '../renderer/settings/index.html')).href
@@ -868,4 +869,18 @@ test('live translation runs during an answer, routes by provider and stops both 
   assert.equal(app.testHooks.state.busy, false);
   assert.equal(app.panel().sent.filter(e => e.channel === 'llm:stopped').length, 2);
   assert.equal(app.panel().sent.some(e => e.channel === 'llm:token'), false);
+});
+
+test('a pending history read cannot overwrite a newer live session', async () => {
+  let finish;
+  const history = { get: () => new Promise(resolve => { finish = resolve; }) };
+  const app = bootMain({ sessionHistory: { createSessionHistory: () => history } });
+  await app.ready();
+  const restoring = app.handlers.get('session:restore')(app.event(), { sessionId: 1, id: 'old' });
+  app.testHooks.resetSession();
+  app.testHooks.archiveTranscript.push({ channel: 'them', text: 'fresh', ts: 1 });
+  finish({ id: 'old', transcript: [], items: [] });
+  await assert.rejects(restoring, /会话已过期/);
+  assert.equal(app.testHooks.getSessionId(), 2);
+  assert.equal(app.testHooks.archiveTranscript[0].text, 'fresh');
 });

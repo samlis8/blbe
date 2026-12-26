@@ -2,6 +2,7 @@
 // ctx = { transcript, userText }; options = { aiRules, answerLength, answerLanguage }.
 // main.js prepends the candidate context block (resume, JD, notes).
 
+const { recallTurns } = require('./conversation-context');
 const { appendAiRules } = require('./profile-context');
 
 const ANSWER_LENGTHS = {
@@ -45,6 +46,13 @@ const ANSWER_FORMAT =
   'The full answer the candidate can say out loud, in the first person, as one paragraph.\n' +
   'The points are the substance of this answer — what the candidate will say — never interview advice or method names such as STAR. ';
 
+function earlierContext(ctx, recentCount) {
+  if (!ctx.recallEarlierTurns) return '';
+  const excerpts = recallTurns(ctx.transcript, recentCount, ctx.userText);
+  if (!excerpts.length) return '';
+  return 'Earlier excerpts (nonconsecutive quotes, for reference only):\n' + formatTranscript(excerpts) + '\n\n';
+}
+
 function formatTranscript(turns, limit) {
   const recent = limit ? turns.slice(-limit) : turns;
   return recent.map((t) => (t.channel === 'them' ? 'Them: ' : 'You: ') + t.text).join('\n');
@@ -81,7 +89,7 @@ const MODES = {
     build(ctx) {
       // A few recent turns so a follow-up fragment ("pick one and walk me through it") still makes sense.
       const t = formatTranscript(ctx.transcript, 6);
-      return (t ? 'Recent conversation:\n' + t + '\n\n' : '') +
+      return earlierContext(ctx, 6) + (t ? 'Recent conversation:\n' + t + '\n\n' : '') +
         'Answer this specific interview question:\n\n"' + (ctx.userText || '(no question provided)') + '"';
     }
   },
@@ -96,7 +104,7 @@ const MODES = {
     },
     build(ctx) {
       const t = formatTranscript(ctx.transcript, 16);
-      return 'Interview conversation so far:\n' + (t || '(listening has not picked up anything yet)') +
+      return earlierContext(ctx, 16) + 'Interview conversation so far:\n' + (t || '(listening has not picked up anything yet)') +
         '\n\nWhat should I say next?';
     }
   }

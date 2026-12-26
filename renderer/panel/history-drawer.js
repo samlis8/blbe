@@ -27,6 +27,8 @@ export function createHistoryDrawer(root, { blbe, getSessionId, onAnswerLatest, 
     confirm: root.querySelector('#history-confirm')
   };
   let refreshId = 0;
+  let recordRequest = 0;
+  let searchTimer;
   let speechDraft = null;
 
   function setMessage(message = '') { el.message.textContent = message; }
@@ -45,6 +47,7 @@ export function createHistoryDrawer(root, { blbe, getSessionId, onAnswerLatest, 
   }
 
   async function refresh() {
+    clearTimeout(searchTimer);
     const requestId = ++refreshId;
     try {
       const records = await blbe.listSessions({ query: el.search.value.trim() });
@@ -117,11 +120,15 @@ export function createHistoryDrawer(root, { blbe, getSessionId, onAnswerLatest, 
   }
 
   async function showRecord(id) {
+    const request = ++recordRequest;
+    el.confirm.hidden = true;
+    renderRecord(null);
     try {
       setMessage('');
-      renderRecord(await blbe.getSession(id));
+      const record = await blbe.getSession(id);
+      if (request === recordRequest) renderRecord(record);
     } catch (error) {
-      setMessage(`读取记录失败：${error.message}`);
+      if (request === recordRequest) setMessage(`读取记录失败：${error.message}`);
     }
   }
 
@@ -162,7 +169,11 @@ export function createHistoryDrawer(root, { blbe, getSessionId, onAnswerLatest, 
       setMessage(`保存失败：${error.message}`);
     }
   });
-  el.search.addEventListener('input', () => { refresh(); });
+  el.search.addEventListener('input', () => {
+    refreshId++;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(refresh, 180);
+  });
   el.speechInput.addEventListener('input', () => { speechDraft = el.speechInput.value; });
   el.speechForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -180,7 +191,13 @@ export function createHistoryDrawer(root, { blbe, getSessionId, onAnswerLatest, 
 
   const api = {
     async open() { el.drawer.hidden = false; await refresh(); },
-    close() { el.drawer.hidden = true; el.confirm.hidden = true; },
+    close() {
+      clearTimeout(searchTimer);
+      refreshId++;
+      recordRequest++;
+      el.drawer.hidden = true;
+      el.confirm.hidden = true;
+    },
     renderRecentSpeech(text) {
       el.speech.textContent = text || '还没有内容';
       if (speechDraft === null) el.speechInput.value = text || '';

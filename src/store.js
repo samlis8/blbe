@@ -23,6 +23,7 @@ const DEFAULTS = {
   },
   // Answer the interviewer's finished question without a keypress.
   autoAnswer: true,
+  recallEarlierTurns: false,
   translationEnabled: true,
   answerEnabled: true,
   englishAnswerEnabled: false,

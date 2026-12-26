@@ -119,7 +119,7 @@ function validateSettingsPatch(patch) {
   if (!plainObject(patch)) fail();
   for (const [key, value] of Object.entries(patch)) {
     if (Object.hasOwn(ENUMS, key)) { if (!ENUMS[key].includes(value)) fail(); }
-    else if (['autoAnswer', 'translationEnabled', 'answerEnabled', 'englishAnswerEnabled'].includes(key)) { if (typeof value !== 'boolean') fail(); }
+    else if (['recallEarlierTurns', 'autoAnswer', 'translationEnabled', 'answerEnabled', 'englishAnswerEnabled'].includes(key)) { if (typeof value !== 'boolean') fail(); }
     else if (TEXT_FIELDS.includes(key)) { if (typeof value !== 'string') fail(); }
     else if (['apiKeys', 'models', 'translationModels', 'englishModels', 'mockModels'].includes(key)) {
       if (!plainObject(value)) fail();

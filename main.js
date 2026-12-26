@@ -34,6 +34,7 @@ const { resolveSttLanguage, transcriptionLeadIn } = require('./src/stt-language'
 const { SHORTCUTS, canTogglePause, canAnswerNow, createTray } = require('./src/tray');
 const { createLiveQueue, normalizeAsk } = require('./src/feature-queue');
 const { buildOutputRequests, streamInterviewOutputs } = require('./src/interview-outputs');
+const { createSessionManager, historyMarkdown } = require('./src/session-manager');
 const { createSessionHistory } = require('./src/session-history');
 const { buildQuestionRequest, buildEvaluationRequest, parseEvaluation } = require('./src/mock-interview-prompts');
 const { createHealthController } = require('./src/health-controller');
@@ -69,7 +70,10 @@ const ipc = createIpcBoundary(ipcMain, () => ({ panel: win, settings: settingsWi
 // -------- capture / transcript state --------
 // revision counts published app states, so the panel can drop ones that arrive out of order.
 const state = { capturing: false, busy: false, paused: false, error: null, errorSource: null, startedAt: null, transcribing: { you: false, them: false }, revision: 0 };
-let sessionId = 1;
+const liveSession = createSessionManager({
+  onLimit: () => send('panel:notice', { message: '本次面试历史已达到 4 MiB 上限，无法保存完整记录。' })
+});
+const { transcript, answerItems } = liveSession;
 let mockInterviewAbort = null;
 let mockInterviewRun = 0;
 let mockInterviewState = { active: false, phase: 'idle', questionNumber: 0, totalQuestions: 5,
@@ -77,8 +81,8 @@ let mockInterviewState = { active: false, phase: 'idle', questionNumber: 0, tota
 let sttDisabled = false; // set when the key can't reach any speech model (stops retry spam)
 let batchSTT = null;
 const buffers = { you: [], them: [] };
-const transcript = []; // { channel, text, ts } — capped at MAX_TRANSCRIPT_TURNS
-const MAX_TRANSCRIPT_TURNS = 200; // ~30–40 minutes of conversation at normal pace
+
+
 const FLUSH_MS = 900;
 const MIN_BYTES = Math.floor(16000 * 2 * 0.12); // ~0.12s
 const RMS_GATE = 180;
@@ -88,12 +92,6 @@ let segmentedTranscriber = null;
 let segmentedProvider = null; // 'local' | 'openrouter' while segmentedTranscriber runs
 let activeWhisperModelId = null;
 let settingsRevision = 0;
-let nextAnswerId = 1;
-const answerItems = [];
-const archiveTranscript = [];
-let archiveLimitReached = false;
-let archiveTranscriptChars = 0;
-const MAX_ARCHIVE_CHARS = 4 * 1024 * 1024;
 const sessionHistory = createSessionHistory({ directory: path.join(app.getPath('userData'), 'session-history') });
 const healthSamplePlayer = createHealthSamplePlayer({ onError(error) {
   if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('health:sample-error', { message: error.message });
@@ -149,25 +147,8 @@ const ringBuffers = {
   them: new AudioRingBuffer(300, 16000)
 };
 
-function pushTranscript(turn) {
-  transcript.push(turn);
-  if (transcript.length > MAX_TRANSCRIPT_TURNS) transcript.splice(0, transcript.length - MAX_TRANSCRIPT_TURNS);
-}
-
-function pushArchiveTranscript(turn) {
-  if (archiveTranscriptChars + turn.text.length > MAX_ARCHIVE_CHARS) {
-    if (!archiveLimitReached) {
-      archiveLimitReached = true;
-      send('panel:notice', { message: '本次面试历史已达到 4 MiB 上限；请先保存当前内容后开始新面试。' });
-    }
-    return;
-  }
-  archiveTranscript.push({ ...turn });
-  archiveTranscriptChars += turn.text.length;
-}
-
 function send(channel, data = {}) {
-  if (win && !win.isDestroyed()) win.webContents.send(channel, { ...data, sessionId });
+  if (win && !win.isDestroyed()) win.webContents.send(channel, { ...data, sessionId: liveSession.id });
 }
 
 function broadcast(channel, data) {
@@ -188,7 +169,7 @@ function currentAppState() {
     error: state.error,
     protected: shouldProtect && WIN_SUPPORTS_CONTENT_PROTECTION,
     startedAt: state.startedAt,
-    sessionId,
+    sessionId: liveSession.id,
     revision: state.revision
   };
 }
@@ -241,20 +222,20 @@ function getWhisperRuntime() {
   });
 }
 
-function publishTranscript(channel, text, expectedSession = sessionId) {
-  if (expectedSession !== sessionId) return;
+function publishTranscript(channel, text, expectedSession = liveSession.id) {
+  if (expectedSession !== liveSession.id) return;
   if (!text || !text.trim()) return;
   const turn = { channel, text: text.trim(), ts: Date.now() };
   const inMockInterview = mockInterviewState.active;
   const mockAnswer = inMockInterview && channel === 'you';
-  if (!inMockInterview) pushTranscript(turn);
-  if (!mockAnswer) pushArchiveTranscript(turn);
+  if (!inMockInterview) liveSession.pushTranscript(turn);
+  if (!mockAnswer) liveSession.pushArchiveTranscript(turn);
   send('transcript', turn);
   clearTranscriptionError();
 }
 
 function isCurrentSession(expectedSession) {
-  return expectedSession === sessionId;
+  return expectedSession === liveSession.id;
 }
 
 async function localWhisperSession(settings, { diagnostic = false } = {}) {
@@ -518,7 +499,7 @@ function openSettingsWindow() {
 }
 
 // -------- STT flushing (batch mode fallback) --------
-async function flushChannel(channel, expectedSession = sessionId) {
+async function flushChannel(channel, expectedSession = liveSession.id) {
   if (!isCurrentSession(expectedSession)) return;
   if (state.transcribing[channel]) return;
   if (sttDisabled) {
@@ -587,14 +568,14 @@ function handleSttError(err, settings) {
   }
 }
 
-function startFlushLoop(expectedSession = sessionId) {
+function startFlushLoop(expectedSession = liveSession.id) {
   if (flushTimer) return;
   flushTimer = setInterval(() => { flushChannel('you', expectedSession); flushChannel('them', expectedSession); }, FLUSH_MS);
 }
 function stopFlushLoop() { if (flushTimer) { clearInterval(flushTimer); flushTimer = null; } }
 
 // -------- streaming STT setup --------
-function initStreamingSTT(expectedSession = sessionId) {
+function initStreamingSTT(expectedSession = liveSession.id) {
   const settings = store.getSettings();
   streamingMode = false;
 
@@ -673,7 +654,7 @@ function routeAudio(channel, pcmBuffer) {
 // Mic + system audio are both captured in the RENDERER (getUserMedia for the mic,
 // getDisplayMedia loopback for system audio) so they run inside blbe's own process
 // and use blbe's own Screen-Recording grant — no separate helper binary to authorize.
-async function setCapturing(active, { force = false, expectedSession = sessionId } = {}) {
+async function setCapturing(active, { force = false, expectedSession = liveSession.id } = {}) {
   if (!isCurrentSession(expectedSession)) return state.capturing;
   if (active === state.capturing && !force) return state.capturing;
 
@@ -753,7 +734,7 @@ async function setCapturing(active, { force = false, expectedSession = sessionId
 }
 
 const captureController = createCaptureController({
-  state, getSession: () => sessionId,
+  state, getSession: () => liveSession.id,
   isHealthRunning: () => healthCheck.state().running,
   isReady: () => createLLM(store.getSettings()).ready,
   apply: setCapturing,
@@ -792,25 +773,25 @@ function answerNow() {
   send('answer:now', {});
 }
 
-function resetSession() {
+function transitionSession(record) {
+  const nextSession = liveSession.replace(record);
   cancelMockInterview();
   const healthWasRunning = healthCheck.state().running;
   healthCheck.stop();
-  const nextSession = ++sessionId;
   featureQueue.reset();
-  transcript.length = 0;
-  archiveTranscript.length = 0;
-  archiveTranscriptChars = 0;
-  archiveLimitReached = false;
-  answerItems.length = 0;
   buffers.you = [];
   buffers.them = [];
   state.transcribing.you = false;
   state.transcribing.them = false;
   state.busy = false;
-  state.paused = healthWasRunning;
+  state.paused = Boolean(record) || healthWasRunning;
   state.startedAt = null;
   setError(null);
+  return nextSession;
+}
+
+function resetSession() {
+  const nextSession = transitionSession();
   send('session:reset', {});
   publishAppState();
   requestCapture(false, { force: true, expectedSession: nextSession }).finally(() => {
@@ -821,20 +802,6 @@ function resetSession() {
 // -------- feature runner --------
 function findAnswerItem(id) {
   return answerItems.find((item) => item.id === id) || null;
-}
-
-function snapshotItem(item) {
-  const outputStatus = (status) => ['streaming', 'waiting', 'generating'].includes(status) ? 'stopped' : status;
-  const itemStatus = ['streaming', 'waiting', 'generating'].includes(item.status) ? 'stopped' : item.status;
-  return {
-    id: item.id,
-    question: item.question,
-    source: item.source,
-    outputs: Object.fromEntries(Object.entries(item.outputs).map(([name, output]) => [name, {
-      raw: output.raw || '', status: outputStatus(output.status || 'stopped'), ...(output.error ? { error: output.error } : {})
-    }])),
-    status: itemStatus
-  };
 }
 
 function settleOutputs(item, status, error) {
@@ -854,9 +821,9 @@ const featureQueue = createLiveQueue(runFeature, (item, reason) => {
 
 async function runFeature({ mode, text: userText, source, rewrite, translated, enqueuedAt, speechEndAt, transcriptAt }, { lane, abort, isCurrent }) {
   if (!MODES[mode] && mode !== 'translate') return;
-  const expectedSession = sessionId;
+  const expectedSession = liveSession.id;
   const startedAt = Date.now();
-  const id = nextAnswerId++;
+  const id = liveSession.allocateAnswerId();
   try {
     const settings = store.getSettings();
     const requests = buildOutputRequests({ mode, text: userText, source, transcript,
@@ -1013,7 +980,7 @@ async function scoreMockInterview(run) {
 }
 
 async function startMockInterview(payload) {
-  if (payload?.sessionId !== sessionId) return;
+  if (payload?.sessionId !== liveSession.id) return;
   mockInterviewRun += 1;
   const run = mockInterviewRun;
   mockInterviewAbort?.abort();
@@ -1039,12 +1006,12 @@ async function startMockInterview(payload) {
 }
 
 async function nextMockInterviewQuestion(payload) {
-  if (payload?.sessionId !== sessionId || !mockInterviewState.active || mockInterviewState.phase !== 'answering') return;
+  if (payload?.sessionId !== liveSession.id || !mockInterviewState.active || mockInterviewState.phase !== 'answering') return;
   const answer = typeof payload.answer === 'string' ? payload.answer.trim() : '';
   if (!answer || answer.length > 20000) throw new Error('请填写本题回答（最多 20000 个字符）。');
   const question = mockInterviewState.question;
   const answerTurn = { channel: 'you', text: answer, ts: Date.now() };
-  pushArchiveTranscript(answerTurn);
+  liveSession.pushArchiveTranscript(answerTurn);
   mockInterviewState.pairs = [...mockInterviewState.pairs, { question, answer }];
   if (mockInterviewState.pairs.length >= mockInterviewState.totalQuestions) {
     await scoreMockInterview(mockInterviewRun);
@@ -1055,7 +1022,7 @@ async function nextMockInterviewQuestion(payload) {
 }
 
 async function retryMockInterview(payload) {
-  if (payload?.sessionId !== sessionId || !mockInterviewState.active || mockInterviewState.phase !== 'error') return;
+  if (payload?.sessionId !== liveSession.id || !mockInterviewState.active || mockInterviewState.phase !== 'error') return;
   const run = mockInterviewRun;
   if (mockInterviewState.retryAction === 'score') await scoreMockInterview(run);
   else await generateMockQuestion(run);
@@ -1084,59 +1051,13 @@ function completedAnswerText(item) {
   return '';
 }
 
-function historySnapshot(title) {
-  if (archiveLimitReached) throw new Error('本次面试历史超过 4 MiB 上限，请开始新面试后再保存。');
-  return {
-    title: typeof title === 'string' ? title : '',
-    transcript: archiveTranscript.map(turn => ({ ...turn })),
-    items: answerItems.map(snapshotItem)
-  };
-}
-
-function historyMarkdown(record) {
-  const outputLabels = { translation: '中文翻译', answer: '中文参考回答', englishAnswer: '英文参考回答' };
-  const lines = [`# ${record.title}`, '', `保存时间：${new Date(record.savedAt).toLocaleString()}`];
-  if (record.transcript.length) {
-    lines.push('', '## 转写');
-    for (const turn of record.transcript) lines.push('', `### ${turn.channel === 'them' ? '对方' : '我方'}`, '', turn.text);
-  }
-  if (record.items.length) {
-    lines.push('', '## 问题与参考回答');
-    for (const [index, item] of record.items.entries()) {
-      lines.push('', `### ${index + 1}. ${item.question || '未命名问题'}`);
-      for (const [name, output] of Object.entries(item.outputs)) {
-        lines.push('', `#### ${outputLabels[name] || name}`, '', output.raw || output.error || '无内容');
-      }
-    }
-  }
-  return `${lines.join('\n')}\n`;
-}
-
 function restoreHistory(record) {
-  const nextSession = ++sessionId;
-  featureQueue.reset();
-  state.paused = true;
-  state.busy = false;
-  state.startedAt = null;
-  setError(null);
-  transcript.length = 0;
-  transcript.push(...record.transcript.slice(-MAX_TRANSCRIPT_TURNS).map(turn => ({ ...turn })));
-  archiveTranscript.length = 0;
-  archiveTranscript.push(...record.transcript.map(turn => ({ ...turn })));
-  archiveTranscriptChars = archiveTranscript.reduce((total, turn) => total + turn.text.length, 0);
-  archiveLimitReached = false;
-  answerItems.length = 0;
-  answerItems.push(...record.items.map(item => ({ ...snapshotItem(item) })));
-  nextAnswerId = Math.max(nextAnswerId, ...answerItems.map(item => item.id + 1));
-  buffers.you = [];
-  buffers.them = [];
-  state.transcribing.you = false;
-  state.transcribing.them = false;
+  const nextSession = transitionSession(record);
   return requestCapture(false, { force: true, expectedSession: nextSession }).then(() => {
     if (!isCurrentSession(nextSession)) return false;
     send('session:reset', {});
     send('session:restored', { recordId: record.id, title: record.title,
-      items: answerItems.map(snapshotItem), transcript: archiveTranscript.map(turn => ({ ...turn })) });
+      ...liveSession.snapshot(record.title) });
     publishAppState();
     return true;
   });
@@ -1197,7 +1118,7 @@ ipc.on('panel:toggle-pause', () => togglePause());
 // The card can only ask to hide while it is on screen; showing it again is the menu bar's or the shortcut's job.
 ipc.on('panel:hide', () => { if (win && !win.isDestroyed() && win.isVisible()) togglePanel(); });
 ipc.on('capture:error', (_e, payload) => {
-  if (payload?.sessionId === sessionId) reportCaptureError(String(payload.message || ''));
+  if (payload?.sessionId === liveSession.id) reportCaptureError(String(payload.message || ''));
 });
 ipc.handle('whisper:models', () => getWhisperOverview());
 ipc.handle('whisper:model-download', async (_event, modelId) => {
@@ -1236,7 +1157,7 @@ ipc.handle('whisper:model-import', async (_event, modelId) => {
   return result;
 });
 ipc.on('ask', (_e, payload) => {
-  if (payload?.sessionId !== sessionId) return;
+  if (payload?.sessionId !== liveSession.id) return;
   if (mockInterviewState.active) return;
   const ask = normalizeAsk(payload);
   if (ask?.source === 'audio') {
@@ -1252,16 +1173,16 @@ ipc.handle('mock-interview:start', (_e, payload) => startMockInterview(payload))
 ipc.handle('mock-interview:next', (_e, payload) => nextMockInterviewQuestion(payload));
 ipc.handle('mock-interview:retry', (_e, payload) => retryMockInterview(payload));
 ipc.handle('mock-interview:cancel', (_e, payload) => {
-  if (payload?.sessionId !== sessionId) return;
+  if (payload?.sessionId !== liveSession.id) return;
   cancelMockInterview();
 });
 ipc.on('answer:stop', (_e, payload) => {
-  if (payload?.sessionId !== sessionId) return;
+  if (payload?.sessionId !== liveSession.id) return;
   featureQueue.stop('user');
   publishAppState();
 });
 ipc.on('answer:revise', (_e, payload) => {
-  if (payload?.sessionId !== sessionId) return;
+  if (payload?.sessionId !== liveSession.id) return;
   let revision;
   try { revision = validateRevision(payload); }
   catch (error) { send('panel:notice', { message: error.message }); return; }
@@ -1272,8 +1193,8 @@ ipc.on('answer:revise', (_e, payload) => {
     rewrite: { kind: revision.kind, original, ...(revision.term ? { term: revision.term } : {}) } });
 });
 ipc.handle('session:save', (_e, payload) => {
-  if (payload?.sessionId !== sessionId) throw new Error('会话已过期，请刷新后重试。');
-  return sessionHistory.save(historySnapshot(payload.title));
+  if (payload?.sessionId !== liveSession.id) throw new Error('会话已过期，请刷新后重试。');
+  return sessionHistory.save(liveSession.snapshot(payload.title));
 });
 ipc.handle('session:list', (_e, payload = {}) => {
   if (typeof payload.query !== 'undefined' && (typeof payload.query !== 'string' || payload.query.length > 200)) {
@@ -1283,34 +1204,32 @@ ipc.handle('session:list', (_e, payload = {}) => {
 });
 ipc.handle('session:get', (_e, payload) => sessionHistory.get(payload?.id));
 ipc.handle('session:restore', async (_e, payload) => {
-  if (payload?.sessionId !== sessionId) throw new Error('会话已过期，请刷新后重试。');
-  const record = sessionHistory.get(payload.id);
-  if (record.transcript.reduce((total, turn) => total + turn.text.length, 0) > MAX_ARCHIVE_CHARS) {
-    throw new Error('历史记录超过当前会话可恢复的 4 MiB 上限。');
-  }
-  await restoreHistory(record);
+  if (payload?.sessionId !== liveSession.id) throw new Error('会话已过期，请刷新后重试。');
+  const record = await sessionHistory.get(payload.id);
+  if (payload.sessionId !== liveSession.id) throw new Error('会话已过期，请刷新后重试。');
+  if (!await restoreHistory(record)) throw new Error('会话已过期，请刷新后重试。');
   return { recordId: record.id };
 });
 ipc.handle('session:export', async (_e, payload) => {
-  const record = sessionHistory.get(payload?.id);
+  const record = await sessionHistory.get(payload?.id);
   const choice = await dialog.showSaveDialog(win, {
     title: '导出面试历史', defaultPath: `blbe-interview-${record.id}.md`,
     properties: ['showOverwriteConfirmation'], filters: [{ name: 'Markdown', extensions: ['md'] }]
   });
   if (choice.canceled || !choice.filePath) return { canceled: true };
-  try { fs.writeFileSync(choice.filePath, historyMarkdown(record), { encoding: 'utf8', mode: 0o600 }); }
+  try { await fs.promises.writeFile(choice.filePath, historyMarkdown(record), { encoding: 'utf8', mode: 0o600 }); }
   catch (error) { throw new Error(`导出历史记录失败（${error.code || 'IO_ERROR'}）。`); }
   return { canceled: false, filePath: choice.filePath };
 });
-ipc.handle('session:delete', (_e, payload) => {
-  sessionHistory.delete(payload?.id);
+ipc.handle('session:delete', async (_e, payload) => {
+  await sessionHistory.delete(payload?.id);
   return { deleted: true };
 });
 ipc.on('mic:pcm', (_e, payload) => {
-  if (state.capturing && payload?.sessionId === sessionId && payload.arrayBuffer) routeAudio('you', payload.arrayBuffer);
+  if (state.capturing && payload?.sessionId === liveSession.id && payload.arrayBuffer) routeAudio('you', payload.arrayBuffer);
 });
 ipc.on('system:pcm', (_e, payload) => {
-  if (state.capturing && payload?.sessionId === sessionId && payload.arrayBuffer) routeAudio('them', payload.arrayBuffer);
+  if (state.capturing && payload?.sessionId === liveSession.id && payload.arrayBuffer) routeAudio('them', payload.arrayBuffer);
 });
 ipc.on('mouse:ignore', (_e, v) => { if (win) win.setIgnoreMouseEvents(!!v, { forward: true }); });
 ipc.on('window:interaction', (_e, v) => {

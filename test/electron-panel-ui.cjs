@@ -56,7 +56,12 @@ ipc.on('answer:stop', (_event, payload) => { assert.equal(payload.sessionId, ses
 ipc.on('answer:revise', (_event, payload) => { assert.equal(payload.sessionId, sessionId); revisions.push(payload); });
 ipc.handle('session:list', (_event, { query = '' } = {}) => [...records.values()]
   .filter(record => JSON.stringify(record).includes(query)).map(({ id, title, savedAt }) => ({ id, title, savedAt, preview: 'Saved interview question' })));
-ipc.handle('session:get', (_event, { id }) => { historyActions.push(['get', id]); return records.get(id); });
+let delayedRecord;
+ipc.handle('session:get', async (_event, { id }) => {
+  historyActions.push(['get', id]);
+  if (id === savedId && delayedRecord) await delayedRecord;
+  return records.get(id);
+});
 ipc.handle('session:save', (_event, { title, sessionId: expected }) => {
   assert.equal(expected, sessionId); assert.equal(typeof title, 'string');
   const record = { ...savedRecord, id: '22222222-2222-4222-8222-222222222222', title };
@@ -469,6 +474,14 @@ app.whenReady().then(async () => {
     await revealClick('#history-save-form button');
     await until(`document.querySelectorAll('.history-entry').length === 2`);
     assert.deepEqual(historyActions.find(([action]) => action === 'save'), ['save', '我的面试记录']);
+    let releaseRecord;
+    delayedRecord = new Promise(resolve => { releaseRecord = resolve; });
+    await js(`document.querySelectorAll('.history-entry')[0].click(); document.querySelectorAll('.history-entry')[1].click()`);
+    await until(`document.querySelector('#history-record h2')?.textContent === '我的面试记录'`);
+    releaseRecord();
+    await delay(100);
+    assert.equal(await js(`document.querySelector('#history-record h2').textContent`), '我的面试记录');
+    checks.push('out-of-order history reads preserve the latest selection');
     await js(`document.querySelector('#history-search').value='面试 <img';document.querySelector('#history-search').dispatchEvent(new Event('input',{bubbles:true}))`);
     await until(`document.querySelectorAll('.history-entry').length === 1`);
     await revealClick('.history-entry');

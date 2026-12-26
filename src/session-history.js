@@ -1,4 +1,4 @@
-const fs = require('node:fs');
+const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
@@ -64,21 +64,22 @@ function preview(record) {
 function createSessionHistory({ directory, fsImpl = fs, uuid = randomUUID, now = () => Date.now() }) {
   if (!path.isAbsolute(directory)) throw new Error('历史记录目录必须是绝对路径。');
   const fileFor = id => path.join(directory, `${validateId(id)}.json`);
-  function ensureDirectory() {
-    fsImpl.mkdirSync(directory, { recursive: true, mode: 0o700 });
-    fsImpl.chmodSync?.(directory, 0o700);
+  async function ensureDirectory() {
+    await fsImpl.mkdir(directory, { recursive: true, mode: 0o700 });
+    await fsImpl.chmod?.(directory, 0o700);
   }
-  function read(id) {
+  async function read(id, skipMissing = false) {
     const validId = validateId(id);
     const target = fileFor(validId);
     let raw;
     try {
-      const stat = fsImpl.lstatSync(target);
+      const stat = await fsImpl.lstat(target);
       if (stat.isSymbolicLink()) throw new Error('HISTORY_SYMLINK');
       if (stat.size > MAX_RECORD_BYTES) throw new Error('HISTORY_TOO_LARGE');
-      raw = fsImpl.readFileSync(target, 'utf8');
+      raw = await fsImpl.readFile(target, 'utf8');
     }
     catch (error) {
+      if (skipMissing && error.code === 'ENOENT') return null;
       if (error.message === 'HISTORY_TOO_LARGE') throw new Error('历史记录超过 5 MiB 上限，无法读取。');
       if (error.message === 'HISTORY_SYMLINK') throw new Error('历史记录文件无效。');
       throw new Error(error.code === 'ENOENT' ? '未找到该历史记录。' : `无法读取历史记录（${error.code || 'IO_ERROR'}）。`);
@@ -90,44 +91,49 @@ function createSessionHistory({ directory, fsImpl = fs, uuid = randomUUID, now =
     }
     catch (error) { throw new Error(`历史记录已损坏或格式无效：${error.message}`); }
   }
-  function save({ title = '', transcript, items }) {
+  async function save({ title = '', transcript, items }) {
     if (!Array.isArray(transcript) || !Array.isArray(items) || (!transcript.length && !items.length)) throw new Error('没有可保存的面试内容。');
     if (typeof title !== 'string' || title.trim().length > MAX_TITLE_CHARS) throw new Error('历史记录标题无效。');
     const record = { version: VERSION, id: validateId(uuid()), title: title.trim() || '未命名面试', savedAt: now(), transcript, items };
     validateRecord(record);
     const raw = JSON.stringify(record, null, 2);
     if (Buffer.byteLength(raw) > MAX_RECORD_BYTES) throw new Error('历史记录超过 5 MiB 上限，未保存。');
-    ensureDirectory();
+    await ensureDirectory();
     const target = fileFor(record.id);
     const temporary = `${target}.${uuid()}.tmp`;
     try {
-      fsImpl.writeFileSync(temporary, raw, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-      fsImpl.renameSync(temporary, target);
+      await fsImpl.writeFile(temporary, raw, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+      await fsImpl.rename(temporary, target);
     } catch (error) {
       throw new Error(`历史记录保存失败（${error.code || 'IO_ERROR'}）。`);
     } finally {
-      try { fsImpl.unlinkSync(temporary); } catch (_) { }
+      try { await fsImpl.unlink(temporary); } catch (_) { }
     }
     return record;
   }
-  function list(query = '') {
+  async function list(query = '') {
     let entries;
-    try { entries = fsImpl.readdirSync(directory, { withFileTypes: true }); }
+    try { entries = await fsImpl.readdir(directory, { withFileTypes: true }); }
     catch (error) {
       if (error.code === 'ENOENT') return [];
       throw new Error(`无法读取历史目录（${error.code || 'IO_ERROR'}）。`);
     }
     const needle = String(query || '').trim().toLowerCase();
-    const records = entries
-      .filter(entry => entry.isFile() && entry.name.endsWith('.json'))
-      .map(entry => read(entry.name.slice(0, -5)))
-      .map(record => ({ summary: { id: record.id, title: record.title, savedAt: record.savedAt, preview: preview(record) }, search: JSON.stringify(record).toLowerCase() }))
-      .filter(record => !needle || record.search.includes(needle))
-      .map(record => record.summary);
+    const records = [];
+    const files = entries.filter(entry => entry.isFile() && entry.name.endsWith('.json'));
+    // Limit outstanding I/O and discard full transcripts after each batch.
+    for (let i = 0; i < files.length; i += 4) {
+      const batch = await Promise.all(files.slice(i, i + 4).map(entry => read(entry.name.slice(0, -5), true)));
+      for (const record of batch) {
+        if (!record) continue; // Deleted while this search was running.
+        if (needle && !JSON.stringify(record).toLowerCase().includes(needle)) continue;
+        records.push({ id: record.id, title: record.title, savedAt: record.savedAt, preview: preview(record) });
+      }
+    }
     return records.sort((a, b) => b.savedAt - a.savedAt);
   }
-  function remove(id) {
-    try { fsImpl.unlinkSync(fileFor(id)); }
+  async function remove(id) {
+    try { await fsImpl.unlink(fileFor(id)); }
     catch (error) { throw new Error(error.code === 'ENOENT' ? '未找到该历史记录。' : `无法删除历史记录（${error.code || 'IO_ERROR'}）。`); }
   }
   return { save, list, get: read, delete: remove, validateId };
