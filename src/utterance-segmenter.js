@@ -48,7 +48,7 @@ class UtteranceSegmenter {
       sampleRate,
       ...vadOptions,
       onSpeechStart: () => this._beginUtterance(),
-      onSpeechEnd: (durationMs) => this._requestUtteranceEnd(durationMs),
+      onSpeechEnd: (durationMs, silenceMs) => this._requestUtteranceEnd(durationMs, silenceMs),
       onSpeechCancel: () => this._cancelUtterance(),
       onPause: () => { this.early = 'due'; },
       onResume: () => this._discardEarly()
@@ -112,9 +112,9 @@ class UtteranceSegmenter {
     this.onSpeechState(this.channel, true);
   }
 
-  _requestUtteranceEnd(durationMs) {
+  _requestUtteranceEnd(durationMs, silenceMs) {
     this.endedDuringFrame = true;
-    this.onSpeechState(this.channel, false, durationMs);
+    this.onSpeechState(this.channel, false, durationMs, silenceMs);
   }
 
   // A burst too short to count as speech: drop the partial utterance without emitting it.

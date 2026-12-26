@@ -86,7 +86,7 @@ class SegmentedTranscriber {
           silenceFrames: isRemoteAudio ? 20 : 18,
           pauseFrames: this.concurrent && isRemoteAudio ? EARLY_PAUSE_FRAMES : undefined
         },
-        onSpeechState: (speechChannel, speaking, durationMs) => this.onSpeechState(speechChannel, speaking, durationMs),
+        onSpeechState: (...args) => this.onSpeechState(...args),
         onUtterance: (utteranceChannel, pcm, meta) => this._enqueue(utteranceChannel, pcm, meta),
         onEarlyUtterance: (earlyChannel, pcm) => this._transcribeEarly(earlyChannel, pcm),
         onEarlyDiscard: (earlyChannel) => this._discardEarly(earlyChannel)

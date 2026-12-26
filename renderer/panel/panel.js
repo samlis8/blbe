@@ -12,7 +12,10 @@ import { createMockInterview } from './mock-interview.js';
 
 import { createLiveMetrics } from './live-metrics.js';
 
-const metrics = createLiveMetrics();
+import { bindLatencyPanel } from './latency-panel.js';
+
+const metrics = createLiveMetrics(Date.now, () => refreshLatency());
+const refreshLatency = bindLatencyPanel(document, metrics);
 window.blbeLatency = metrics.summary;
 const blbe = window.blbe;
 const shortcutModifier = blbe.platform === 'darwin' ? '⌘' : 'Ctrl+';
@@ -65,8 +68,12 @@ const render = createView(document, {
 
 let tokenTimer;
 function dispatch(event) {
+  const token = event.type === 'llmToken';
+  const firstText = token && event.text && !state.items.find(item => item.id === event.id)
+    ?.outputs?.[event.output || 'answer']?.raw;
   state = reduce(state, event);
-  if (event.type === 'llmToken') {
+  // Give each language its own immediate first paint, then batch later chunks.
+  if (token && !firstText) {
     tokenTimer ??= setTimeout(() => {
       tokenTimer = undefined;
       render(state);
@@ -90,7 +97,7 @@ const autoAnswer = createAutoAnswer({
   isQuestion: isLikelyCompleteQuestion,
   isSameQuestion,
   questionText,
-  ask: (payload) => blbe.ask({ ...payload, ...metrics.timing() }, currentSessionId)
+  ask: (payload) => blbe.ask({ ...payload, ...(payload.mode === 'say' ? {} : metrics.timing()) }, currentSessionId)
 });
 
 mockInterview = createMockInterview(document, {
@@ -235,14 +242,18 @@ blbe.on('capture:state', ({ active, sessionId }) => {
     audio.start(sessionId);
   } else {
     audio.stop();
+    metrics.speechStarted();
     autoAnswer.reset();
   }
 });
-blbe.on('vad:state', ({ channel, speaking, durationMs, sessionId }) => {
+blbe.on('vad:state', ({ channel, speaking, durationMs, silenceMs, sessionId }) => {
   if (!acceptSession({ sessionId })) return;
   if (!mockInterview.isActive() || channel !== 'them') dispatch({ type: 'vad', channel, speaking });
-  if (channel === 'them' && !speaking && durationMs !== 0) metrics.speechEnded();
-  if (!mockInterview.isActive() && channel === 'them') autoAnswer.onThemSpeech(speaking, durationMs);
+  if (!mockInterview.isActive() && channel === 'them') {
+    if (speaking) metrics.speechStarted();
+    else if (durationMs !== 0) metrics.speechEnded(silenceMs);
+    autoAnswer.onThemSpeech(speaking, durationMs, silenceMs);
+  }
   if (!mockInterview.isActive() && channel === 'you' && !speaking && typeof durationMs === 'number') autoAnswer.onYouSpeechEnd(durationMs);
 });
 blbe.on('transcript', ({ channel, text, sessionId }) => {
@@ -256,10 +267,10 @@ blbe.on('transcript', ({ channel, text, sessionId }) => {
   }
 });
 blbe.on('stt:status', ({ status, sessionId }) => { if (acceptSession({ sessionId })) dispatch({ type: 'sttStatus', status }); });
-blbe.on('llm:start', ({ id, question, source, outputs, waitingOutputs, lane, enqueuedAt, startedAt, speechEndAt, transcriptAt, sessionId }) => {
+blbe.on('llm:start', ({ id, question, source, outputs, waitingOutputs, lane, enqueuedAt, startedAt, speechEndAt, silenceMs, transcriptAt, sessionId }) => {
   if (!acceptSession({ sessionId })) return;
   const answerId = Number.isFinite(id) ? id : nextAnswerId++;
-  metrics.start(answerId, { enqueuedAt, startedAt, speechEndAt, transcriptAt });
+  metrics.start(answerId, { enqueuedAt, startedAt, speechEndAt, silenceMs, transcriptAt });
   if (lane !== 'translation') {
     activeAnswerId = answerId;
     autoAnswer.onAnswerStart();

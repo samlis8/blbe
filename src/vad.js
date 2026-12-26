@@ -126,7 +126,7 @@ class AdaptiveVAD {
             // Confirmed end of speech
             const wasSpeech = this.speechFrameCount >= this.minSpeechFrames;
             if (wasSpeech) {
-              this.onSpeechEnd(this.speechFrameCount * this.frameDurationMs);
+              this.onSpeechEnd(this.speechFrameCount * this.frameDurationMs, this.silenceFrameCount * this.frameDurationMs);
             } else {
               // Burst too short to count as speech (e.g. a click or notification).
               this.onSpeechCancel();

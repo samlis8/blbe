@@ -39,6 +39,8 @@ const QUESTION_GUIDE =
 
 // Shown as the literal shape: a numbered description made models number their points inline.
 const ANSWER_FORMAT =
+  'Start immediately with the answer itself in the first bullet. Put the conclusion or decision before any explanation. ' +
+  'Make each point a single short clause that can be read at a glance. ' +
   'Reply in exactly this shape — 2 or 3 point lines, one blank line, one paragraph; no heading, numbering, preamble or quotes:\n' +
   '- **key words**: one short point\n' +
   '- **key words**: one short point\n' +

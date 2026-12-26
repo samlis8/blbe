@@ -87,6 +87,7 @@ const FLUSH_MS = 900;
 const MIN_BYTES = Math.floor(16000 * 2 * 0.12); // ~0.12s
 const RMS_GATE = 180;
 let flushTimer = null;
+let batchSpeechEnded = false;
 let whisperModelManager = null;
 let segmentedTranscriber = null;
 let segmentedProvider = null; // 'local' | 'openrouter' while segmentedTranscriber runs
@@ -137,7 +138,11 @@ const vad = {
     offsetThreshold: 120,
     silenceFrames: 20,       // ~600ms for remote audio (more forgiving)
     onSpeechStart: () => send('vad:state', { channel: 'them', speaking: true }),
-    onSpeechEnd: (dur) => send('vad:state', { channel: 'them', speaking: false, durationMs: dur }),
+    onSpeechEnd: (durationMs, silenceMs) => {
+      send('vad:state', { channel: 'them', speaking: false, durationMs, silenceMs });
+      // The current chunk is still being processed. Flush after buffering it.
+      if (!streamingMode) batchSpeechEnded = true;
+    },
     onSpeechCancel: () => send('vad:state', { channel: 'them', speaking: false, durationMs: 0 })
   })
 };
@@ -291,9 +296,9 @@ async function startSegmentedTranscription(provider, settings, expectedSession) 
       sessionFactory,
       sessionOptions,
       onTranscript: (channel, text) => publishTranscript(channel, text, expectedSession),
-      onSpeechState: (channel, speaking, durationMs) => {
+      onSpeechState: (channel, speaking, durationMs, silenceMs) => {
         if (!isCurrentSession(expectedSession)) return;
-        send('vad:state', { channel, speaking, durationMs });
+        send('vad:state', { channel, speaking, durationMs, silenceMs });
       },
       onStatus: (status) => {
         if (!isCurrentSession(expectedSession)) return;
@@ -647,6 +652,10 @@ function routeAudio(channel, pcmBuffer) {
   } else {
     // Batch mode: accumulate in buffers for periodic flush
     buffers[channel].push(buf);
+    if (channel === 'them' && batchSpeechEnded) {
+      batchSpeechEnded = false;
+      flushChannel(channel);
+    }
   }
 }
 
@@ -819,7 +828,7 @@ const featureQueue = createLiveQueue(runFeature, (item, reason) => {
   item.status = 'stopped';
 }, busy => { state.busy = busy; });
 
-async function runFeature({ mode, text: userText, source, rewrite, translated, enqueuedAt, speechEndAt, transcriptAt }, { lane, abort, isCurrent }) {
+async function runFeature({ mode, text: userText, source, rewrite, translated, enqueuedAt, speechEndAt, silenceMs, transcriptAt }, { lane, abort, isCurrent }) {
   if (!MODES[mode] && mode !== 'translate') return;
   const expectedSession = liveSession.id;
   const startedAt = Date.now();
@@ -847,7 +856,7 @@ async function runFeature({ mode, text: userText, source, rewrite, translated, e
     answerItems.push(item);
     lane.item = item;
     const llm = routeOutputs(settings, createLLM);
-    send('llm:start', { id, enqueuedAt, startedAt, speechEndAt, transcriptAt, lane: lane.name, question: item.question || null, source,
+    send('llm:start', { id, enqueuedAt, startedAt, speechEndAt, silenceMs, transcriptAt, lane: lane.name, question: item.question || null, source,
       outputs: requests.map(request => request.output), waitingOutputs: requests.filter(request => request.dependsOn).map(request => request.output) });
 
     if (!llm.ready) {
@@ -1161,7 +1170,7 @@ ipc.on('ask', (_e, payload) => {
   if (mockInterviewState.active) return;
   const ask = normalizeAsk(payload);
   if (ask?.source === 'audio') {
-    for (const key of ['speechEndAt', 'transcriptAt']) {
+    for (const key of ['speechEndAt', 'silenceMs', 'transcriptAt']) {
       if (Number.isSafeInteger(payload[key])) ask[key] = payload[key];
     }
   }

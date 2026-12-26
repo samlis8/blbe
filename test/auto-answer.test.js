@@ -381,3 +381,38 @@ test('pause adapts to punctuation and question detection', async () => {
     assert.equal(timers.at(-1).ms, ms);
   }
 });
+
+test('queued questions keep clarifications ending in a period with translation on or off', async () => {
+  for (const enabled of [true, false]) {
+    const { auto, asks, fire } = harness(await load());
+    auto.setTranslationEnabled(enabled);
+    auto.onAnswerStart();
+    for (const text of ['这个项目你负责什么？', '主要讲技术部分。']) {
+      auto.onThemTranscript(text);
+      fire();
+    }
+    auto.onAnswerEnd();
+    assert.deepEqual(asks.at(-1), { mode: 'answerThis', text: '这个项目你负责什么？\n主要讲技术部分。',
+      ...(enabled ? { translated: true } : {}) });
+    assert.equal(asks.length, enabled ? 3 : 1);
+  }
+});
+
+test('repeated questions before and after a pause translate once and keep distinct follow-ups', async () => {
+  const { isLikelyCompleteQuestion, isSameQuestion } = await import('../renderer/panel/question-detect.js');
+  const { auto, asks, fire } = harness(await load(), isLikelyCompleteQuestion, isSameQuestion);
+  auto.setTranslationEnabled(true);
+  auto.onAnswerStart();
+  const question = '为什么选择 Kafka？';
+  auto.onThemTranscript(question);
+  auto.onThemTranscript(question);
+  fire();
+  auto.onThemTranscript('为什么选择 Kafka?');
+  fire();
+  auto.onThemTranscript('为什么选择 Redis？');
+  fire();
+  auto.onAnswerEnd();
+  assert.deepEqual(asks, [{ mode: 'translate', text: question },
+    { mode: 'translate', text: '为什么选择 Redis？' },
+    { mode: 'answerThis', text: question + '\n为什么选择 Redis？', translated: true }]);
+});

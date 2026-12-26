@@ -230,3 +230,16 @@ body { display: flex; align-items: flex-start; justify-content: center; padding:
   .notice[data-kind="empty"] .notice-icon svg path { animation: none; }
   .mock-progress.is-scoring::before, .mock-actions .button.is-scoring::before { animation: none; }
 }
+
+.latency.drawer-section { display: block; }
+.latency-controls { display: flex; justify-content: space-between; gap: 6px; margin: 10px 0; }
+.latency select { color: var(--tx-1); background: #282c33; border: 1px solid var(--hair); padding: 4px; border-radius: 6px; font: 12px var(--font); }
+.latency table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.latency caption, .latency th { color: var(--tx-mut); font-weight: 400; }
+.latency td, .latency th { text-align: right; padding: 5px 1px; border-bottom: 1px solid var(--divider); }
+.latency :is(td, th):first-child { text-align: left; }
+.latency tbody tr:first-child { color: var(--accent); }
+.latency .drawer-hint { line-height: 1.6; margin-top: 8px; }
+.output .body > ul:first-child { padding: 10px 12px; background: rgb(139 184 255 / .08); border-left: 2px solid var(--accent); border-radius: 6px; color: var(--tx-2); }
+.output .body > ul:first-child::before { content: '回答提纲'; font-size: 11px; color: var(--accent); font-weight: 500; }
+.output[data-output="englishAnswer"] .body > ul:first-child::before { content: 'Key points'; }

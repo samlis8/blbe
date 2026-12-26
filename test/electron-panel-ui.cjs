@@ -104,7 +104,9 @@ async function screenshot(name) {
 }
 async function question(outputs, text = 'Tell me about a challenging project you worked on.', source) {
   const count = await js(`document.querySelectorAll('.item').length`);
-  send('llm:start', { question: text, outputs, source });
+  const now = Date.now();
+  send('llm:start', { question: text, outputs, source, enqueuedAt: now - 20, startedAt: now,
+    ...(source === 'typed' ? {} : { speechEndAt: now - 200, silenceMs: 600, transcriptAt: now - 100 }) });
   await until(`document.querySelectorAll('.item').length === ${count + 1} &&
     document.querySelector('.item:last-child [data-output="${outputs[0]}"]') !== null`);
 }
@@ -130,18 +132,39 @@ app.whenReady().then(async () => {
     const emptyInputTop = await js(`document.querySelector('#typed-question-input').getBoundingClientRect().top`);
 
     await question(['translation', 'answer', 'englishAnswer']);
+    await js(`window.batchCount = 0; window.originalTimer = window.setTimeout;
+      window.setTimeout = (fn, ms, ...args) => {
+        if (ms === 33) window.batchCount++;
+        return window.originalTimer(fn, ms, ...args);
+      }; void 0;`);
     send('llm:token', { output: 'translation', text: '讲讲你参与过的一个有挑战的项目。' });
     send('llm:token', { output: 'answer', text: '- **支付服务重构**\n- **分阶段交付**\n\n' });
     await until(`document.querySelector('.item [data-output="answer"] ul') !== null`);
+    assert.match(await js(`getComputedStyle(document.querySelector('.item [data-output="answer"] ul'), '::before').content`), /回答提纲/);
+    assert.equal(await js('window.batchCount'), 0, 'first chunk of each output bypasses the batch timer');
     await js(`window.firstList = document.querySelector('.item [data-output="answer"] ul')`);
     for (const text of chinese.split('\n\n')[1]) send('llm:token', { output: 'answer', text });
     await until(`document.querySelector('.item [data-output="answer"]').textContent.includes('可靠性')`);
     assert.equal(await js(`document.querySelector('.item [data-output="answer"] ul') === window.firstList`), true);
+    assert.ok(await js('window.batchCount > 0'), 'later chunks use the batch timer');
+    await js('window.setTimeout = window.originalTimer; void 0');
     checks.push('streaming preserves completed Markdown nodes across token bursts');
     send('llm:token', { output: 'englishAnswer', text: english });
     await complete(['translation', 'answer', 'englishAnswer']);
     assert.equal(await js(`document.querySelector('.item .question [data-output="translation"]') !== null`), true,
       'translation belongs with its source question');
+    await clickAt('#control-history');
+    await revealClick('#latency summary');
+    await until(`!document.querySelector('#latency-table').hidden`);
+    assert.equal(await js(`document.querySelector('#latency-table tbody td').textContent`), '停顿到首字');
+    assert.ok(await js(`Number(document.querySelector('#latency-table tbody td:nth-child(2)').textContent) >= 800`));
+    await js(`document.querySelector('#latency-output').value='translation';document.querySelector('#latency-output').dispatchEvent(new Event('change'))`);
+    assert.equal(await js(`document.querySelector('#latency-table tbody').rows.length`), 7);
+    await revealClick('#latency-clear');
+    await until(`document.querySelector('#latency-table').hidden`);
+    await revealClick('#latency summary');
+    await revealClick('[data-drawer-action="close"]');
+    checks.push('outline visible during streaming and per-output session diagnostics switch and clear');
     const columns = await js(`(()=>{const a=document.querySelector('[data-output="answer"]').getBoundingClientRect();const b=document.querySelector('[data-output="englishAnswer"]').getBoundingClientRect();return {a:{top:a.top,left:a.left,right:a.right,width:a.width},b:{top:b.top,left:b.left,width:b.width}}})()`);
     assert.ok(Math.abs(columns.a.top - columns.b.top) < 2);
     assert.ok(columns.b.left > columns.a.right);

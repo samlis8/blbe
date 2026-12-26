@@ -44,7 +44,11 @@ blbe transcribes your microphone and system audio separately. When the other spe
 
 Under **Settings → Connection → 分任务设置模型**, you can enter separate model IDs for live translation, English answers and mock interviews. Each provider keeps its own overrides. Blank fields inherit the answer model. Mock questions and scoring share one model.
 
-**Earlier conversation context** is off by default. Enable **关联较早的对话** in **翻译与回答** to match keywords locally across the latest 200 turns of the active session. Up to three earlier excerpts of 320 characters each accompany the recent conversation sent to the answer model. This may increase input costs. No additional model request is made.
+The answer model is prompted to lead with a conclusion and short points. The panel highlights an opening bullet list as an outline while the spoken answer streams below it. Both come from one request. Plain text still displays if the model skips the list.
+
+Open **面试控制与历史 → 本次会话性能诊断** in the panel to inspect latency by output. The table shows the latest value, median and 95th percentile in milliseconds. Measurements stay in memory for this session. Speech timing is estimated from detected silence and may overlap with streaming transcription.
+
+**Earlier conversation context** is off by default. Enable **关联较早的对话** in **翻译与回答** to match keywords locally across the latest 200 turns of the active session. For short follow-ups such as “Why did you choose it?”, the app looks for an earlier decision by the candidate. It skips tied matches. Up to three earlier excerpts of 320 characters each accompany the recent conversation sent to the answer model. This may increase input costs. No additional model request is made.
 
 While an answer streams, new speech can be translated separately. Follow-up questions are combined for the next answer. Stopping generation cancels both active streams and clears pending work.
 

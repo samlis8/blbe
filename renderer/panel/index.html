@@ -66,6 +66,24 @@
           <button type="button" class="button" data-drawer-action="return-latest">回到最新</button>
         </div>
       </section>
+      <details class="drawer-section latency" id="latency">
+        <summary>本次会话性能诊断</summary>
+        <div class="latency-controls">
+          <select aria-label="选择诊断输出" id="latency-output">
+            <option value="answer">中文回答</option>
+            <option value="englishAnswer">英文回答</option>
+            <option value="translation">实时翻译</option>
+          </select>
+          <button type="button" class="item-action" id="latency-clear">清空统计</button>
+        </div>
+        <p class="drawer-hint" id="latency-empty">还没有样本。生成对应内容后会自动更新。</p>
+        <table hidden id="latency-table">
+          <caption>单位为毫秒 · 每类输出最近 100 次</caption>
+          <thead><tr><th>阶段</th><th>最近</th><th>P50</th><th>P95</th><th>次数</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="drawer-hint">停顿起点按静音帧估算。各阶段可能重叠。手动提问不计语音耗时，双语英文包含等待中文的时间。P50 是中位数，P95 反映较慢的请求。</p>
+      </details>
       <section class="drawer-section">
         <form class="drawer-save" id="history-save-form"><input id="history-title" type="text" maxlength="120" placeholder="本次面试标题（选填）"><button type="submit" class="button">保存本次</button></form>
         <input id="history-search" type="search" placeholder="搜索已保存面试" aria-label="搜索已保存面试">

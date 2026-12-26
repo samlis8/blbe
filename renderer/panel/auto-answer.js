@@ -17,6 +17,7 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
   let translationEnabled = false;
   let themSpeaking = false;
   let silentSince = null;
+  let confirmedSilence = 0;
   let silentBeforeSound = null;
 
   function cancelTimer() {
@@ -30,7 +31,9 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
     const text = waiting().trim();
     const pause = /[?？]$/.test(text) && isQuestion(text) ? QUESTION_PAUSE_MS
       : /[.!。！]$/.test(text) ? 450 : /[,，、:：…]$/.test(text) ? 900 : 600;
-    timer = setTimer(onPause, Math.max(0, pause - silentFor));
+    // VAD has already waited for quiet. Only credit it for punctuated, complete speech.
+    const credit = pause <= 450 ? confirmedSilence : 0;
+    timer = setTimer(onPause, Math.max(0, pause - silentFor - credit));
   }
 
   // One transcript per line: each is its own clause for question detection.
@@ -62,10 +65,12 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
 
   // The answer on screen already covers a repeated question.
   function answerUnlessRepeated(heardText) {
-    if (!translationEnabled && !isQuestion(heardText)) { clear(); return; }
+    // A queued question remains a question when a later clarification ends in a period.
+    const containsQuestion = Boolean(queued) || isQuestion(heardText);
+    if (!translationEnabled && !containsQuestion) { clear(); return; }
     // Translation must include statements and greetings, not just the question.
     const text = translationEnabled ? heardText.trim() : cleaned(heardText);
-    const mode = translationEnabled && !isQuestion(heardText) ? 'translate' : 'answerThis';
+    const mode = translationEnabled && !containsQuestion ? 'translate' : 'answerThis';
     if (isSameQuestion(text, lastAnswered)) clear();
     else answer(text, mode);
   }
@@ -80,10 +85,14 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
       if (heard.trim()) {
         const fresh = heard;
         heard = '';
-        ask({ mode: 'translate', text: fresh });
-        if (isQuestion(fresh)) {
-          queued = [queued, fresh].filter(Boolean).join('\n');
-          translated = true;
+        const duplicate = isQuestion(fresh) && (isSameQuestion(fresh, lastAnswered) ||
+          queued.split('\n').some(line => line && isSameQuestion(fresh, line)));
+        if (!duplicate) {
+          ask({ mode: 'translate', text: fresh });
+          if (queued || isQuestion(fresh)) {
+            queued = [queued, fresh].filter(Boolean).join('\n');
+            translated = true;
+          }
         }
       }
       if (!busy && queued) answerUnlessRepeated(queued);
@@ -99,7 +108,7 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
     // The pause only counts once the interviewer has stopped talking: a transcript can
     // land mid-sentence, and answering then would talk over the rest of the question.
     // durationMs 0 marks a sound too short to be speech (a click): the silence before it still counts.
-    onThemSpeech(speaking, durationMs) {
+    onThemSpeech(speaking, durationMs, silenceMs = 0) {
       themSpeaking = speaking;
       if (speaking) {
         silentBeforeSound = silentSince;
@@ -107,10 +116,12 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
         cancelTimer();
         return;
       }
+      if (durationMs !== 0) confirmedSilence = Math.max(0, silenceMs);
       silentSince = durationMs === 0 && silentBeforeSound !== null ? silentBeforeSound : now();
       if (waiting()) armTimer();
     },
     onThemTranscript(text) {
+      if (isQuestion(text) && heard && isSameQuestion(text, heard.split('\n').at(-1))) return;
       heard = heard ? heard + '\n' + text : text;
       if (!themSpeaking) armTimer();
     },
@@ -159,6 +170,7 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
       themSpeaking = false;
       silentSince = null;
       silentBeforeSound = null;
+      confirmedSilence = 0;
     },
     resetSession() {
       clear();
@@ -167,6 +179,7 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
       themSpeaking = false;
       silentSince = null;
       silentBeforeSound = null;
+      confirmedSilence = 0;
     }
   };
 }

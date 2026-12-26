@@ -72,7 +72,7 @@ function bootMain(options = {}) {
     './src/llm': { createLLM: options.createLLM || (() => ({ ready: false })) },
     './src/prompts': { MODES: options.modes || {} },
     './src/wav': options.wav || {},
-    './src/vad': { AdaptiveVAD: class { reset() {} }, AudioRingBuffer: class { clear() {} } },
+    './src/vad': options.vad || { AdaptiveVAD: class { reset() {} }, AudioRingBuffer: class { clear() {} } },
     './src/stt-streaming': { createStreamingSTT: options.createStreamingSTT || (() => ({ type: 'batch' })) },
     './src/interview-context': { buildInterviewContext: options.buildInterviewContext || (() => ({})) }, './src/openrouter': options.openrouter || {},
     './src/health-check': options.healthCheck || { createHealthCheck: () => ({ state: () => ({ running: false, items: [] }), stop() {}, start: async () => ({ running: false, items: [] }) }), FIXED_QUESTION: '', FIXED_ANSWER_SYSTEM: '', matchesKeywords: () => true, configurationHash: () => '', STALE_AFTER_MS: 0 },
@@ -883,4 +883,23 @@ test('a pending history read cannot overwrite a newer live session', async () =>
   await assert.rejects(restoring, /会话已过期/);
   assert.equal(app.testHooks.getSessionId(), 2);
   assert.equal(app.testHooks.archiveTranscript[0].text, 'fresh');
+});
+
+test('batch transcription flushes on confirmed remote speech end without waiting for the periodic timer', async () => {
+  const calls = [];
+  const app = bootMain({ vad: require('../src/vad'), wav: require('../src/wav'), stt: {
+    createSTT: () => ({ available: true, transcribe: async pcm => { calls.push(pcm.length); return { text: '测试问题' }; } }),
+    selectSegmentedProvider: () => null, speechSettingsKey: () => ''
+  } });
+  await app.ready();
+  for (let i = 0; i < 4; i++) app.testHooks.routeAudio('them', Buffer.alloc(2880, 8));
+  for (let i = 0; i < 6; i++) app.testHooks.routeAudio('them', Buffer.alloc(2880));
+  assert.deepEqual(calls, []);
+  app.testHooks.routeAudio('them', Buffer.alloc(2880));
+  assert.deepEqual(calls, [11 * 2880]);
+  await new Promise(setImmediate);
+  await app.testHooks.flushChannel('them');
+  assert.equal(calls.length, 1);
+  const end = app.panel().sent.find(event => event.channel === 'vad:state' && event.value.speaking === false);
+  assert.equal(end.value.silenceMs, 600);
 });

@@ -35,3 +35,33 @@ test('latency samples use first token per output and clear on reset', async () =
   metrics.reset();
   assert.deepEqual(metrics.summary(), []);
 });
+
+test('streaming results before confirmed silence still have end-to-end timing, manual asks omit audio', async () => {
+  const { createLiveMetrics } = await import('../renderer/panel/live-metrics.js');
+  let clock = 500;
+  const metrics = createLiveMetrics(() => clock);
+  metrics.speechStarted();
+  metrics.transcribed();
+  clock = 600;
+  metrics.speechEnded(600);
+  metrics.start(1, { ...metrics.timing(), enqueuedAt: 600, startedAt: 620 });
+  clock = 800;
+  metrics.token(1, 'answer');
+  clock = 802;
+  metrics.rendered();
+  const stage = name => metrics.summary().find(row => row.stage === name);
+  assert.equal(stage('voiceToFirstMs').latest, 802);
+  assert.equal(stage('voiceToTextMs').latest, 500);
+  assert.equal(stage('renderMs').latest, 2);
+  metrics.clearSamples();
+  assert.deepEqual(metrics.summary(), []);
+  for (let i = 1; i <= 105; i++) {
+    metrics.start(i, { enqueuedAt: 0, startedAt: 0 });
+    clock = i;
+    metrics.token(i, 'answer');
+    metrics.finish(i);
+    metrics.rendered();
+  }
+  assert.equal(stage('voiceToFirstMs'), undefined);
+  assert.deepEqual(stage('firstTokenMs'), { output: 'answer', stage: 'firstTokenMs', count: 100, latest: 105, p50: 55, p95: 100 });
+});

@@ -11,9 +11,34 @@ function keywords(text) {
   return [...terms].filter(term => term.length > 1 && !COMMON.has(term));
 }
 
+// For a short follow-up about a choice, prefer evidence of an actual decision
+// over a mention of an alternative. Do not guess between equally plausible choices.
+const CHOICE_FOLLOW_UP = /(?:这么|那样|这样|如此)(?:选|做|决定)|(?:选(?:择)?|采用|用)(?:了)?(?:它|这个|那个)(?:方案|技术)?[?？。!！\s]*$|\b(?:choose|pick|use|go with|decide on) (?:it|that|this|that approach|that option)[?.!\s]*$/i;
+const NEGATED = /(?:没(?:有)?|未|不)(?:选择|选用|采用|使用|选)|\b(?:not|never|didn't|don't)\s+(?:choose|pick|adopt|use|go with)\b/i;
+const DECISION = /(?:选择了|选用了?|采用了?|使用了?|决定用|最终用|选了)\s*[\p{L}\d]|\b(?:chose|picked|adopted|decided on|went with|used|use)\s+\w/iu;
+
+function recallChoice(turns, recentCount, question) {
+  const recent = turns.slice(-recentCount).filter(turn => turn.text.trim() !== question);
+  const decision = turn => turn.channel === 'you' && !/[?？]\s*$/.test(turn.text) &&
+    !NEGATED.test(turn.text) && DECISION.test(turn.text);
+  if (recent.some(decision)) return [];
+  const candidates = turns.slice(-200, -recentCount).filter(decision);
+  if (!candidates.length) return [];
+  const focus = new Set(recent.slice(-2).flatMap(turn => keywords(turn.text.slice(-320))));
+  const matches = candidates.map(turn => {
+    const text = turn.text.slice(0, 320);
+    const score = keywords(text).filter(term => focus.has(term)).length;
+    return { channel: turn.channel, text: text.length < turn.text.length ? text + '…' : text, score };
+  }).filter(turn => DECISION.test(turn.text)).sort((a, b) => b.score - a.score);
+  if (!matches.length || matches[0].score === matches[1]?.score) return [];
+  return [matches[0]];
+}
+
 function recallTurns(turns, recentCount, question) {
   if (turns.length <= recentCount) return [];
-  const query = new Set(keywords((question || turns.at(-1)?.text || '').slice(-512)));
+  const prompt = (question || turns.at(-1)?.text || '').trim();
+  if (prompt.length <= 100 && CHOICE_FOLLOW_UP.test(prompt)) return recallChoice(turns, recentCount, prompt);
+  const query = new Set(keywords(prompt.slice(-512)));
   if (!query.size) return [];
   const candidates = [];
   for (let i = Math.max(0, turns.length - 200); i < turns.length - recentCount; i++) {
