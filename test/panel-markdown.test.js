@@ -28,3 +28,20 @@ test('keeps fenced code', async () => {
   const { renderMarkdown } = await load();
   assert.equal(renderMarkdown('```\na < b\n```'), '<pre><code>a &lt; b\n</code></pre>');
 });
+
+test('incremental Markdown matches full rendering across fences, lists and corrections', async () => {
+  const { createMarkdownStream, renderMarkdown } = await load();
+  const chunks = [];
+  const stream = createMarkdownStream({
+    get childElementCount() { return chunks.length; },
+    get lastElementChild() { return { remove: () => chunks.pop() }; },
+    insertAdjacentHTML(_, html) { if (html) chunks.push(html); }
+  });
+  const text = 'Intro\n\n- **one**\n- two\n\n```js\n<a>\n\n&\n```\n\nNext';
+  for (let i = 0; i <= text.length; i++) {
+    stream(text.slice(0, i));
+    assert.equal(chunks.join(''), renderMarkdown(text.slice(0, i)));
+  }
+  stream('Changed');
+  assert.equal(chunks.join(''), renderMarkdown('Changed'));
+});

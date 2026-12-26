@@ -305,3 +305,15 @@ test('a blocked-action notice is temporary and preserves answers and errors', as
   assert.equal(m.selectView(m.reduce(notified,{type:'tick',now:7000})).actionNotice, null);
   assert.equal(m.selectView(m.reduce(notified,{type:'sessionReset'})).actionNotice, null);
 });
+
+test('a slow answer stays visible while short translations rotate through history', async () => {
+  const { m, state } = await listening();
+  let s = m.reduce(state, { type: 'llmStart', id: 1, outputs: ['answer'] });
+  for (let id = 2; id < m.MAX_ITEMS + 5; id++) {
+    s = m.reduce(s, { type: 'llmStart', id, outputs: ['translation'] });
+    s = m.reduce(s, { type: 'llmDone', id });
+  }
+  s = m.reduce(s, { type: 'llmToken', id: 1, text: 'still here' });
+  assert.equal(s.items.length, m.MAX_ITEMS);
+  assert.equal(s.items[0].raw, 'still here');
+});

@@ -48,6 +48,7 @@ const DEFAULTS = {
   // Safe health-check summary only: never raw provider responses, media, keys, or transcript.
   healthCheck: null,
   // One answer model per provider.
+  translationModels: {}, englishModels: {}, mockModels: {},
   models: { ...DEFAULT_MODELS }
 };
 

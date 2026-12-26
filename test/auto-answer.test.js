@@ -22,18 +22,18 @@ test('translation preserves greetings and still requests both outputs for a ques
   assert.deepEqual(asks, [{ mode: 'answerThis', text: 'Hello.\nWhy this role?' }]);
 });
 
-test('statements arriving during generation are translated when the current request ends', async () => {
+test('statements arriving during generation are translated immediately', async () => {
   const { auto, asks, fire } = harness(await load());
   auto.setTranslationEnabled(true);
   auto.onAnswerStart();
   auto.onThemTranscript('Our team works across three time zones.');
   fire();
-  assert.equal(asks.length, 0);
+  assert.equal(asks.length, 1);
   auto.onAnswerEnd();
   assert.deepEqual(asks, [{ mode: 'translate', text: 'Our team works across three time zones.' }]);
 });
 
-test('disabling translation drops a queued statement instead of inventing an answer', async () => {
+test('disabling translation after dispatch does not invent an answer', async () => {
   const { auto, asks, fire } = harness(await load());
   auto.setTranslationEnabled(true);
   auto.onAnswerStart();
@@ -41,7 +41,7 @@ test('disabling translation drops a queued statement instead of inventing an ans
   fire();
   auto.setTranslationEnabled(false);
   auto.onAnswerEnd();
-  assert.deepEqual(asks, []);
+  assert.deepEqual(asks, [{ mode: 'translate', text: 'The next section is about our benefits.' }]);
 });
 
 test('translation is not discarded by candidate speech and respects disable and session reset', async () => {
@@ -358,4 +358,26 @@ test('asks with the question alone, without the small talk around it', async () 
   auto.onThemTranscript('你为什么离职？');
   fire();
   assert.deepEqual(asks, [{ mode: 'answerThis', text: '你为什么离职？' }]);
+});
+
+test('busy follow-ups translate immediately and share one answer without retranslating', async () => {
+  const { auto, asks, fire } = harness(await load());
+  auto.setTranslationEnabled(true);
+  auto.onAnswerStart();
+  for (const text of ['Why?', 'How?']) {
+    auto.onThemTranscript(text);
+    fire();
+  }
+  assert.deepEqual(asks, [{ mode: 'translate', text: 'Why?' }, { mode: 'translate', text: 'How?' }]);
+  auto.onAnswerEnd();
+  assert.deepEqual(asks[2], { mode: 'answerThis', text: 'Why?\nHow?', translated: true });
+});
+
+test('pause adapts to punctuation and question detection', async () => {
+  const { auto, timers } = harness(await load());
+  for (const [text, ms] of [['Why?', 300], ['Hello.', 450], ['Next', 600], ['First,', 900]]) {
+    auto.reset();
+    auto.onThemTranscript(text);
+    assert.equal(timers.at(-1).ms, ms);
+  }
 });

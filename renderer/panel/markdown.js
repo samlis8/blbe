@@ -48,3 +48,33 @@ export function renderMarkdown(text) {
   if (inCode) html += '</code></pre>';
   return html;
 }
+
+// A blank line outside a fenced block closes both paragraphs and lists.
+// Retain those DOM nodes and parse only the unfinished suffix on the next frame.
+export function createMarkdownStream(body) {
+  let prefix = '';
+  let retained = 0;
+  return text => {
+    if (!text.startsWith(prefix)) {
+      prefix = '';
+      retained = 0;
+    }
+    while (body.childElementCount > retained) body.lastElementChild.remove();
+    let boundary = prefix.length;
+    let fenced = false;
+    for (let pos = boundary; pos < text.length;) {
+      const end = text.indexOf('\n', pos);
+      if (end < 0) break;
+      const line = text.slice(pos, end).trim();
+      if (line.startsWith('```')) fenced = !fenced;
+      if (!line && !fenced) boundary = end + 1;
+      pos = end + 1;
+    }
+    if (boundary > prefix.length) {
+      body.insertAdjacentHTML('beforeend', renderMarkdown(text.slice(prefix.length, boundary)));
+      prefix = text.slice(0, boundary);
+      retained = body.childElementCount;
+    }
+    body.insertAdjacentHTML('beforeend', renderMarkdown(text.slice(boundary)));
+  };
+}

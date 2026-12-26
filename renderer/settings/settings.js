@@ -163,7 +163,10 @@ function bindDynamic(input, pathOf) {
   input.addEventListener('input', () => saveLater.schedule(pathOf(), input.value.trim()));
 }
 bindDynamic($('#provider-key'), () => `apiKeys.${settings.provider}`);
-bindDynamic($('#model'), () => `models.${settings.provider}`);
+const modelFields = { model: 'models', translationModel: 'translationModels', englishModel: 'englishModels', mockModel: 'mockModels' };
+for (const [id, path] of Object.entries(modelFields)) {
+  bindDynamic($('#' + id), () => `${path}.${settings.provider}`);
+}
 bindDynamic($('#stt-key'), () => `apiKeys.${sttKeyProvider(settings)}`);
 
 const whisper = createWhisperSection($('#whisper-section'), {
@@ -179,7 +182,9 @@ function refreshConnect() {
   $('#provider-hint').textContent = PROVIDER_HINTS[provider.id] || '';
   $('#provider-key').placeholder = provider.keyPlaceholder;
   $('#provider-key').value = readPath(settings, `apiKeys.${provider.id}`);
-  $('#model').value = readPath(settings, `models.${provider.id}`);
+  for (const [id, path] of Object.entries(modelFields)) {
+    $('#' + id).value = readPath(settings, `${path}.${provider.id}`) || '';
+  }
   $('#model-suggestions').innerHTML = (SUGGESTED_MODELS[provider.id] || []).map((id) => `<option value="${id}"></option>`).join('');
 
   const sttKey = sttKeyProvider(settings);

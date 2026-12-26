@@ -81,7 +81,8 @@ function bootMain(options = {}) {
     './src/whisper-model-catalog': {}, './src/whisper-runtime': {}, './src/whisper-server-session': {},
     './src/segmented-transcriber': options.segmentedTranscriber || {}, './src/stt-language': options.sttLanguage || {},
     './src/tray': { SHORTCUTS: {}, canTogglePause: () => true, canAnswerNow: () => true, createTray: ({ actions }) => { trayActions = actions; return { update() {}, destroy() {} }; } },
-    './src/feature-queue': options.featureQueue || { createFeatureQueue: () => ({ enqueue() {}, reset() {}, stop() {} }), normalizeAsk: () => null },
+    './src/task-models': require('../src/task-models'),
+    './src/feature-queue': options.featureQueue || require('../src/feature-queue'),
     './src/session-history': options.sessionHistory || require('../src/session-history'),
     './src/mock-interview-prompts': require('../src/mock-interview-prompts'),
     './src/interview-outputs': require('../src/interview-outputs'),
@@ -836,4 +837,35 @@ test('main and segmented scheduler stop sending audio after permanent authentica
     await new Promise(setImmediate);
     assert.equal(calls, 1);
   } finally { await app.testHooks.requestCapture(false); }
+});
+
+test('live translation runs during an answer, routes by provider and stops both lanes', async () => {
+  const calls = [];
+  const app = bootMain({
+    settings: { models: { openrouter: 'main' }, translationModels: { openrouter: 'fast' } },
+    createLLM: settings => ({ ready: true, stream: request => new Promise(resolve => {
+      calls.push({ model: settings.models.openrouter, request, resolve });
+    }) }),
+    modes: require('../src/prompts').MODES
+  });
+  await app.ready();
+  const ask = (mode, text) => app.handlers.get('ask')(app.event(), { mode, text, translated: true, sessionId: 1 });
+  ask('answerThis', 'Already translated?');
+  ask('translate', 'New statement.');
+  ask('translate', 'Next statement.');
+  assert.deepEqual(calls.map(c => c.model), ['main', 'fast']);
+  calls[1].resolve();
+  await new Promise(setImmediate);
+  assert.equal(calls[2].request.turns[0].text, 'Next statement.');
+  assert.equal(app.testHooks.state.busy, true);
+  app.handlers.get('answer:stop')(app.event(), { sessionId: 1 });
+  for (const index of [0, 2]) {
+    assert.equal(calls[index].request.signal.aborted, true);
+    calls[index].request.onToken('late');
+    calls[index].resolve();
+  }
+  await new Promise(setImmediate);
+  assert.equal(app.testHooks.state.busy, false);
+  assert.equal(app.panel().sent.filter(e => e.channel === 'llm:stopped').length, 2);
+  assert.equal(app.panel().sent.some(e => e.channel === 'llm:token'), false);
 });

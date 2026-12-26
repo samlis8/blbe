@@ -7,6 +7,7 @@ const store = require('./src/store');
 const { createIpcBoundary, panelSettings, validateSettingsPatch, allowedExternalUrl } = require('./src/ipc-policy');
 const { createSTT, selectSegmentedProvider, speechSettingsKey } = require('./src/stt');
 const { parseDocumentFile } = require('./src/resume');
+const { taskSettings, routeOutputs } = require('./src/task-models');
 const { createLLM } = require('./src/llm');
 const { MODES } = require('./src/prompts');
 const { rms16 } = require('./src/wav');
@@ -31,7 +32,7 @@ const { SegmentedTranscriber } = require('./src/segmented-transcriber');
 const { OpenRouterTranscriptionSession } = require('./src/openrouter');
 const { resolveSttLanguage, transcriptionLeadIn } = require('./src/stt-language');
 const { SHORTCUTS, canTogglePause, canAnswerNow, createTray } = require('./src/tray');
-const { createFeatureQueue, normalizeAsk } = require('./src/feature-queue');
+const { createLiveQueue, normalizeAsk } = require('./src/feature-queue');
 const { buildOutputRequests, streamInterviewOutputs } = require('./src/interview-outputs');
 const { createSessionHistory } = require('./src/session-history');
 const { buildQuestionRequest, buildEvaluationRequest, parseEvaluation } = require('./src/mock-interview-prompts');
@@ -69,7 +70,6 @@ const ipc = createIpcBoundary(ipcMain, () => ({ panel: win, settings: settingsWi
 // revision counts published app states, so the panel can drop ones that arrive out of order.
 const state = { capturing: false, busy: false, paused: false, error: null, errorSource: null, startedAt: null, transcribing: { you: false, them: false }, revision: 0 };
 let sessionId = 1;
-let activeLLMAbort = null;
 let mockInterviewAbort = null;
 let mockInterviewRun = 0;
 let mockInterviewState = { active: false, phase: 'idle', questionNumber: 0, totalQuestions: 5,
@@ -89,7 +89,6 @@ let segmentedProvider = null; // 'local' | 'openrouter' while segmentedTranscrib
 let activeWhisperModelId = null;
 let settingsRevision = 0;
 let nextAnswerId = 1;
-let activeAnswer = null;
 const answerItems = [];
 const archiveTranscript = [];
 let archiveLimitReached = false;
@@ -798,20 +797,12 @@ function resetSession() {
   const healthWasRunning = healthCheck.state().running;
   healthCheck.stop();
   const nextSession = ++sessionId;
-  if (activeAnswer) {
-    send('llm:stopped', { id: activeAnswer.id, reason: 'session-reset' });
-    settleOutputs(activeAnswer, 'stopped');
-    activeAnswer.status = 'stopped';
-  }
-  activeLLMAbort?.abort();
-  activeLLMAbort = null;
   featureQueue.reset();
   transcript.length = 0;
   archiveTranscript.length = 0;
   archiveTranscriptChars = 0;
   archiveLimitReached = false;
   answerItems.length = 0;
-  activeAnswer = null;
   buffers.you = [];
   buffers.them = [];
   state.transcribing.you = false;
@@ -855,27 +846,22 @@ function settleOutputs(item, status, error) {
   }
 }
 
-function stopActiveAnswer(reason) {
-  if (!activeAnswer) return;
-  const stopped = activeAnswer;
-  activeLLMAbort?.abort();
-  send('llm:stopped', { id: stopped.id, reason });
-  settleOutputs(stopped, 'stopped');
-  stopped.status = 'stopped';
-  activeAnswer = null;
-  state.busy = false;
-}
+const featureQueue = createLiveQueue(runFeature, (item, reason) => {
+  send('llm:stopped', { id: item.id, reason });
+  settleOutputs(item, 'stopped');
+  item.status = 'stopped';
+}, busy => { state.busy = busy; });
 
-async function runFeature({ mode, text: userText, source, rewrite }, { isCurrent = () => true } = {}) {
+async function runFeature({ mode, text: userText, source, rewrite, translated, enqueuedAt, speechEndAt, transcriptAt }, { lane, abort, isCurrent }) {
   if (!MODES[mode] && mode !== 'translate') return;
   const expectedSession = sessionId;
-  const abort = new AbortController();
-  activeLLMAbort = abort;
+  const startedAt = Date.now();
   const id = nextAnswerId++;
-  state.busy = true;
   try {
     const settings = store.getSettings();
-    const requests = buildOutputRequests({ mode, text: userText, source, transcript, settings, contextBlock: buildInterviewContext(settings), rewrite });
+    const requests = buildOutputRequests({ mode, text: userText, source, transcript,
+      settings: translated ? { ...settings, translationEnabled: false } : settings,
+      contextBlock: mode === 'translate' ? '' : buildInterviewContext(settings), rewrite });
     if (!requests.length) {
       send('panel:notice', { message: settings.translationEnabled === false
         ? '中文翻译已关闭，可在设置中开启。' : '还没有可翻译的对方发言。' });
@@ -892,9 +878,9 @@ async function runFeature({ mode, text: userText, source, rewrite }, { isCurrent
       status: 'streaming'
     };
     answerItems.push(item);
-    activeAnswer = item;
-    const llm = createLLM(settings);
-    send('llm:start', { id, question: item.question || null, source,
+    lane.item = item;
+    const llm = routeOutputs(settings, createLLM);
+    send('llm:start', { id, enqueuedAt, startedAt, speechEndAt, transcriptAt, lane: lane.name, question: item.question || null, source,
       outputs: requests.map(request => request.output), waitingOutputs: requests.filter(request => request.dependsOn).map(request => request.output) });
 
     if (!llm.ready) {
@@ -906,7 +892,7 @@ async function runFeature({ mode, text: userText, source, rewrite }, { isCurrent
 
     const ok = await streamInterviewOutputs({ llm, requests, signal: abort.signal,
       emit: (event, payload) => {
-        if (abort.signal.aborted || !isCurrent() || !isCurrentSession(expectedSession) || activeAnswer !== item) return;
+        if (abort.signal.aborted || !isCurrent() || !isCurrentSession(expectedSession) || lane.item !== item) return;
         const output = item.outputs[payload.output];
         if (event === 'llm:output-start' && output) output.status = 'streaming';
         if (event === 'llm:token' && output) output.raw += payload.text || '';
@@ -917,28 +903,20 @@ async function runFeature({ mode, text: userText, source, rewrite }, { isCurrent
         send(event, { ...payload, id });
       }
     });
-    if (!abort.signal.aborted && isCurrent() && isCurrentSession(expectedSession) && activeAnswer === item) {
+    if (!abort.signal.aborted && isCurrent() && isCurrentSession(expectedSession) && lane.item === item) {
       item.status = ok ? 'done' : 'error';
       send('llm:done', { id, ok });
     }
   } catch (e) {
     if (abort.signal.aborted || !isCurrent() || !isCurrentSession(expectedSession)) return;
-    if (activeAnswer?.id === id) {
-      activeAnswer.status = 'error';
-      settleOutputs(activeAnswer, 'error', e && e.message ? e.message : String(e));
+    if (lane.item?.id === id) {
+      lane.item.status = 'error';
+      settleOutputs(lane.item, 'error', e && e.message ? e.message : String(e));
     }
     recordEvent({ level: 'error', event: 'llm_failed', msg: e && e.message ? e.message : String(e), frame: 'runFeature', context: { mode, provider: store.getSettings().provider } });
     send('llm:error', { id, message: e && e.message ? e.message : String(e) });
-  } finally {
-    if (activeLLMAbort === abort) {
-      activeLLMAbort = null;
-      if (activeAnswer?.id === id) activeAnswer = null;
-      state.busy = false;
-    }
   }
 }
-
-const featureQueue = createFeatureQueue(runFeature, { abortCurrent: () => activeLLMAbort?.abort() });
 
 function mockInterviewSnapshot() {
   return { ...mockInterviewState, pairs: mockInterviewState.pairs.map(pair => ({ ...pair })) };
@@ -959,7 +937,7 @@ function cancelMockInterview() {
 
 async function streamMockInterviewRequest(request, kind, run) {
   const settings = store.getSettings();
-  const llm = createLLM(settings);
+  const llm = createLLM(taskSettings(settings, 'mockInterview'));
   if (!llm.ready) throw new Error(llm.configurationError || '请先在设置中连接 AI。');
   const abort = new AbortController();
   mockInterviewAbort = abort;
@@ -1043,7 +1021,7 @@ async function startMockInterview(payload) {
     question: '', pairs: [], evaluation: null, error: '', retryAction: '' };
   publishMockInterview();
   const settings = store.getSettings();
-  const llm = createLLM(settings);
+  const llm = createLLM(taskSettings(settings, 'mockInterview'));
   const setupError = !String(settings.resumeText || '').trim()
     ? '请先在「设置 → 我的资料」中填写简历。'
     : !llm.ready ? llm.configurationError || '请先在设置中连接 AI。' : '';
@@ -1054,8 +1032,7 @@ async function startMockInterview(payload) {
     publishMockInterview();
     return;
   }
-  stopActiveAnswer('mock-interview-started');
-  featureQueue.stop();
+  featureQueue.stop('mock-interview-started');
   mockInterviewState.phase = 'questioning';
   publishMockInterview();
   await generateMockQuestion(run);
@@ -1137,13 +1114,6 @@ function historyMarkdown(record) {
 
 function restoreHistory(record) {
   const nextSession = ++sessionId;
-  if (activeAnswer) {
-    send('llm:stopped', { id: activeAnswer.id, reason: 'session-reset' });
-    settleOutputs(activeAnswer, 'stopped');
-    activeAnswer.status = 'stopped';
-  }
-  activeLLMAbort?.abort();
-  activeLLMAbort = null;
   featureQueue.reset();
   state.paused = true;
   state.busy = false;
@@ -1157,7 +1127,6 @@ function restoreHistory(record) {
   archiveLimitReached = false;
   answerItems.length = 0;
   answerItems.push(...record.items.map(item => ({ ...snapshotItem(item) })));
-  activeAnswer = null;
   nextAnswerId = Math.max(nextAnswerId, ...answerItems.map(item => item.id + 1));
   buffers.you = [];
   buffers.them = [];
@@ -1270,7 +1239,11 @@ ipc.on('ask', (_e, payload) => {
   if (payload?.sessionId !== sessionId) return;
   if (mockInterviewState.active) return;
   const ask = normalizeAsk(payload);
-  if (ask?.priority) stopActiveAnswer('superseded');
+  if (ask?.source === 'audio') {
+    for (const key of ['speechEndAt', 'transcriptAt']) {
+      if (Number.isSafeInteger(payload[key])) ask[key] = payload[key];
+    }
+  }
   if (ask && featureQueue.enqueue(ask) === -1) {
     send('panel:notice', { message: '待处理问题过多，本次问题未加入队列，请稍后重新提交。' });
   }
@@ -1284,8 +1257,7 @@ ipc.handle('mock-interview:cancel', (_e, payload) => {
 });
 ipc.on('answer:stop', (_e, payload) => {
   if (payload?.sessionId !== sessionId) return;
-  stopActiveAnswer('user');
-  featureQueue.stop();
+  featureQueue.stop('user');
   publishAppState();
 });
 ipc.on('answer:revise', (_e, payload) => {
@@ -1296,7 +1268,6 @@ ipc.on('answer:revise', (_e, payload) => {
   const item = findAnswerItem(revision.id);
   const original = completedAnswerText(item);
   if (!item || !original) { send('panel:notice', { message: '只能修改已完成的参考回答。' }); return; }
-  stopActiveAnswer('superseded');
   featureQueue.enqueue({ mode: 'answerThis', text: item.question, source: 'typed', priority: true,
     rewrite: { kind: revision.kind, original, ...(revision.term ? { term: revision.term } : {}) } });
 });

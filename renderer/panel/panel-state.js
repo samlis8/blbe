@@ -127,7 +127,12 @@ const REDUCERS = {
     const item = withOutputs({ id, question: question || null }, outputState);
     if (source === 'typed') item.source = 'typed';
     const items = [...state.items, item];
-    return { ...state, items: items.slice(-MAX_ITEMS) };
+    if (items.length > MAX_ITEMS) {
+      // A long answer may outlive many short translations.
+      const oldestFinished = items.findIndex(entry => entry.status !== 'streaming');
+      items.splice(Math.max(0, oldestFinished), 1);
+    }
+    return { ...state, items };
   },
   llmToken(state, { id, text, output = 'answer' }) {
     const items = updateStreamingItem(state.items, id, (item) => updateOutput(item, output, (current) => ({ ...current, raw: current.raw + text })));

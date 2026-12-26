@@ -1,7 +1,7 @@
 // Renders PanelState into the card. Only view-local concerns (DOM reuse, scroll following) live here.
 
 import { selectView } from './panel-state.js';
-import { renderMarkdown } from './markdown.js';
+import { renderMarkdown, createMarkdownStream } from './markdown.js';
 import { icon } from '../icons.js';
 
 const FOLLOW_THRESHOLD_PX = 48;
@@ -83,7 +83,7 @@ export function createView(root, { onOpenSettings, onTogglePause, onHide, onOpen
   root.querySelector('#typed-question-submit').innerHTML = icon('arrow-up', { stroke: 1.6 });
   let pauseControl = null;
 
-  const rendered = new Map(); // item id -> { node, key }
+  const rendered = new Map();
   let followLatest = true;
   let lastNoticeHtml = null;
   let lastConsentId = null;
@@ -221,19 +221,19 @@ export function createView(root, { onOpenSettings, onTogglePause, onHide, onOpen
       const node = document.createElement('article');
       node.className = 'item';
       node.innerHTML = `<section class="question"><div class="question-eyebrow"><span class="question-icon"></span><span>对方的问题</span><button type="button" class="item-action question-edit" data-answer-action="edit-question">修改重答</button></div><p class="question-text"></p><form class="question-editor" hidden><input type="text" aria-label="修改问题"><button type="submit" class="item-action">重答</button><button type="button" class="item-action" data-answer-action="cancel-edit">取消</button></form></section><div class="outputs"></div>`;
-      entry = { node, key: null, editing: false };
+      entry = { node, item: null, editing: false, sections: new Map() };
       rendered.set(item.id, entry);
     }
-    const key = JSON.stringify({ question: item.question, source: item.source, status: item.status, outputs: item.outputs, raw: item.raw, error: item.error });
-    if (entry.key !== key) {
+    // The reducer preserves object identity for unchanged cards and outputs.
+    if (entry.item !== item) {
       const [question, outputs] = entry.node.children;
       const allOutputs = item.outputs || {
         answer: { raw: item.raw || '', status: item.status, error: item.error }
       };
       const translation = allOutputs.translation;
       const [, questionText, questionEditor] = question.children;
-      question.firstElementChild.firstElementChild.innerHTML = icon(item.source === 'typed' ? 'keyboard' : 'audio-lines', { size: 14 });
-      if (!entry.editing) {
+      if (!entry.item || entry.item.source !== item.source) question.firstElementChild.firstElementChild.innerHTML = icon(item.source === 'typed' ? 'keyboard' : 'audio-lines', { size: 14 });
+      if (!entry.editing && (!entry.item || entry.item.question !== item.question)) {
         questionText.textContent = item.question || '';
         questionText.hidden = !item.question;
         questionEditor.hidden = true;
@@ -248,7 +248,9 @@ export function createView(root, { onOpenSettings, onTogglePause, onHide, onOpen
           question.appendChild(translationSection);
         }
         translationSection.dataset.status = translation.status;
-        translationSection.querySelector('.body').innerHTML = renderMarkdown(translation.raw);
+        if (entry.item?.outputs?.translation?.raw !== translation.raw) {
+          translationSection.querySelector('.body').innerHTML = renderMarkdown(translation.raw);
+        }
         const translationError = translationSection.querySelector('.item-error');
         translationError.textContent = translation.error || '';
         translationError.hidden = !translation.error;
@@ -258,7 +260,14 @@ export function createView(root, { onOpenSettings, onTogglePause, onHide, onOpen
       question.hidden = !item.question && !translation;
       const values = Object.entries(allOutputs).filter(([name]) => name !== 'translation');
       outputs.dataset.count = String(values.length);
-      outputs.replaceChildren(...values.map(([name, output]) => {
+      values.forEach(([name, output], index) => {
+        const cached = entry.sections.get(name);
+        if (cached?.output === output && entry.item?.status === item.status) return;
+        if (cached?.stream && output.status === 'streaming') {
+          cached.stream(output.raw);
+          cached.output = output;
+          return;
+        }
         const section = document.createElement('section');
         section.className = 'output';
         section.dataset.output = name;
@@ -270,7 +279,9 @@ export function createView(root, { onOpenSettings, onTogglePause, onHide, onOpen
           : '<span class="lang-tag">中</span>中文参考回答';
         const body = document.createElement('div');
         body.className = 'body';
-        body.innerHTML = renderMarkdown(output.raw);
+        const stream = output.status === 'streaming' ? createMarkdownStream(body) : null;
+        if (stream) stream(output.raw);
+        else body.innerHTML = renderMarkdown(output.raw);
         const error = document.createElement('div');
         error.className = 'item-error';
         error.textContent = output.error || '';
@@ -315,10 +326,13 @@ export function createView(root, { onOpenSettings, onTogglePause, onHide, onOpen
           explain.append(term, submit);
           section.append(actions, explain);
         }
-        return section;
-      }));
+        entry.sections.set(name, { output, stream });
+        const previous = outputs.children[index];
+        if (previous) previous.replaceWith(section);
+        else outputs.append(section);
+      });
       entry.node.dataset.status = item.status;
-      entry.key = key;
+      entry.item = item;
     }
     return entry.node;
   }

@@ -98,7 +98,7 @@ async function streamInterviewOutputs({ llm, requests, signal, emit, timeoutMs =
     try {
       await Promise.race([
         stopped,
-        llm.stream({ ...request, signal: abort.signal, onToken: token => {
+        llm.stream({ ...request, output, signal: abort.signal, onToken: token => {
           if (settled || abort.signal.aborted || signal.aborted) return;
           rearm();
           text += token;

@@ -9,7 +9,7 @@ function normalizeAsk(payload) {
     if (payload.mode !== 'answerThis' || !text) return null;
     return { mode: payload.mode, text, source, ...(priority ? { priority } : {}) };
   }
-  return { mode: payload.mode, text: payload.text, source, ...(priority ? { priority } : {}) };
+  return { mode: payload.mode, text: payload.text, source, ...(payload.translated === true && payload.mode === "answerThis" ? { translated: true } : {}), ...(priority ? { priority } : {}) };
 }
 
 function createFeatureQueue(run, { maxPending = 32, abortCurrent = () => {} } = {}) {
@@ -72,4 +72,44 @@ function createFeatureQueue(run, { maxPending = 32, abortCurrent = () => {} } = 
   };
 }
 
-module.exports = { createFeatureQueue, normalizeAsk };
+// Each lane owns its cancellation and current item. Old completions cannot
+// release a replacement task after stop, session changes or priority requests.
+function createLiveQueue(run, onStop, onBusy) {
+  const lanes = ['answer', 'translation'].map(name => {
+    const lane = { name, item: null, abort: null };
+    lane.queue = createFeatureQueue(async (ask, context) => {
+      const abort = new AbortController();
+      lane.abort = abort;
+      onBusy(true);
+      try {
+        await run(ask, { ...context, lane, abort });
+      } finally {
+        if (lane.abort === abort) {
+          lane.abort = lane.item = null;
+          onBusy(lanes.some(other => other.abort));
+        }
+      }
+    });
+    return lane;
+  });
+  function stop(reason) {
+    for (const lane of lanes) {
+      lane.queue.stop();
+      lane.abort?.abort();
+      if (lane.item) onStop(lane.item, reason);
+      lane.abort = lane.item = null;
+    }
+    onBusy(false);
+  }
+  return {
+    enqueue(ask) {
+      if (ask.priority) stop('superseded');
+      const lane = lanes[ask.mode === 'translate' ? 1 : 0];
+      return lane.queue.enqueue({ ...ask, enqueuedAt: Date.now() });
+    },
+    stop,
+    reset: () => stop('session-reset')
+  };
+}
+
+module.exports = { createFeatureQueue, createLiveQueue, normalizeAsk };

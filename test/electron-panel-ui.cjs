@@ -126,7 +126,13 @@ app.whenReady().then(async () => {
 
     await question(['translation', 'answer', 'englishAnswer']);
     send('llm:token', { output: 'translation', text: '讲讲你参与过的一个有挑战的项目。' });
-    send('llm:token', { output: 'answer', text: chinese });
+    send('llm:token', { output: 'answer', text: '- **支付服务重构**\n- **分阶段交付**\n\n' });
+    await until(`document.querySelector('.item [data-output="answer"] ul') !== null`);
+    await js(`window.firstList = document.querySelector('.item [data-output="answer"] ul')`);
+    for (const text of chinese.split('\n\n')[1]) send('llm:token', { output: 'answer', text });
+    await until(`document.querySelector('.item [data-output="answer"]').textContent.includes('可靠性')`);
+    assert.equal(await js(`document.querySelector('.item [data-output="answer"] ul') === window.firstList`), true);
+    checks.push('streaming preserves completed Markdown nodes across token bursts');
     send('llm:token', { output: 'englishAnswer', text: english });
     await complete(['translation', 'answer', 'englishAnswer']);
     assert.equal(await js(`document.querySelector('.item .question [data-output="translation"]') !== null`), true,
@@ -338,7 +344,7 @@ app.whenReady().then(async () => {
       const bounds = await js(`(()=>{const card=document.querySelector('#card');const notice=document.querySelector('#notice');notice.scrollTop=0;const rect=card.getBoundingClientRect();const nr=notice.getBoundingClientRect();const input=document.querySelector('#typed-question-input').getBoundingClientRect();const answers=document.querySelector('#answers').getBoundingClientRect();return {overflow:card.scrollWidth>card.clientWidth+1,noticeOverflow:notice.scrollWidth>notice.clientWidth+1,inputBottom:input.bottom,inputTop:input.top,cardBottom:rect.bottom,noticeBottom:nr.bottom,titleBottom:notice.querySelector('.notice-title').getBoundingClientRect().bottom,answersBottom:answers.bottom}})()`);
       assert.equal(bounds.overflow, false, JSON.stringify({ width, height, bounds }));
       assert.equal(bounds.noticeOverflow, false, JSON.stringify({ width, height, bounds }));
-      assert.ok(bounds.inputBottom <= bounds.cardBottom, 'expanded errors must keep the input inside the card');
+      assert.ok(bounds.inputBottom <= bounds.cardBottom, 'expanded errors must keep the input inside the card ' + JSON.stringify({width,height,bounds}));
       assert.ok(bounds.inputTop >= bounds.noticeBottom - 1, 'notice cannot overlap the input');
       assert.ok(bounds.answersBottom <= bounds.inputTop + 1, 'answer region cannot overlap the input');
       assert.ok(bounds.titleBottom <= bounds.noticeBottom, 'short windows must show the complete notice title');

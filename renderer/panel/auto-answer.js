@@ -3,11 +3,12 @@
 // Silence after their speech ends (on top of the ~0.6 s the speech detector already waits).
 // Transcription takes about a second, so a transcript usually lands after the pause has
 // already passed and is answered at once.
-export const QUESTION_PAUSE_MS = 600;
+export const QUESTION_PAUSE_MS = 300;
 export const USER_ANSWERING_MS = 2000;
 
 export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask, setTimer = setTimeout, clearTimer = clearTimeout, now = Date.now }) {
   let heard = '';
+  let translated = false;
   let queued = '';
   let lastAnswered = '';
   let timer = null;
@@ -26,7 +27,10 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
   function armTimer() {
     cancelTimer();
     const silentFor = silentSince === null ? 0 : now() - silentSince;
-    timer = setTimer(onPause, Math.max(0, QUESTION_PAUSE_MS - silentFor));
+    const text = waiting().trim();
+    const pause = /[?？]$/.test(text) && isQuestion(text) ? QUESTION_PAUSE_MS
+      : /[.!。！]$/.test(text) ? 450 : /[,，、:：…]$/.test(text) ? 900 : 600;
+    timer = setTimer(onPause, Math.max(0, pause - silentFor));
   }
 
   // One transcript per line: each is its own clause for question detection.
@@ -37,16 +41,18 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
   function clear() {
     heard = '';
     queued = '';
+    translated = false;
     cancelTimer();
   }
 
-  // Busy from the moment of asking: a second request before the answer starts would be
-  // dropped by the main process.
   function answer(text, mode = 'answerThis') {
+    const skipTranslation = translated && !heard;
     clear();
-    busy = true;
-    lastAnswered = text;
-    ask({ mode, text });
+    if (mode !== 'translate') {
+      busy = true;
+      lastAnswered = text;
+    }
+    ask({ mode, text, ...(skipTranslation ? { translated: true } : {}) });
   }
 
   // Greetings and small talk around the question are left out of the request.
@@ -69,7 +75,19 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
     if (!enabled) return;
     if (!waiting().trim()) return;
     if (!translationEnabled && !queued && !isQuestion(heard)) return;
-    if (busy) {
+    if (translationEnabled && (busy || translated)) {
+      // Translate only fresh speech. Keep one combined follow-up for the answer lane.
+      if (heard.trim()) {
+        const fresh = heard;
+        heard = '';
+        ask({ mode: 'translate', text: fresh });
+        if (isQuestion(fresh)) {
+          queued = [queued, fresh].filter(Boolean).join('\n');
+          translated = true;
+        }
+      }
+      if (!busy && queued) answerUnlessRepeated(queued);
+    } else if (busy) {
       queued = waiting();
       heard = '';
     } else {
@@ -113,9 +131,9 @@ export function createAutoAnswer({ isQuestion, isSameQuestion, questionText, ask
       busy = false;
       if (!ok) lastAnswered = '';
       if (!queued) return;
-      if (!enabled) queued = '';
+      if (!enabled) clear();
       // If they are still talking, leave it for onThemSpeech(false) -> the pause timer -> onPause.
-      else if (!themSpeaking) answerUnlessRepeated(waiting());
+      else if (!themSpeaking && !(translated && heard)) answerUnlessRepeated(waiting());
     },
     answerNow() {
       if (busy) return;

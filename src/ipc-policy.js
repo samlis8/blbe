@@ -121,7 +121,7 @@ function validateSettingsPatch(patch) {
     if (Object.hasOwn(ENUMS, key)) { if (!ENUMS[key].includes(value)) fail(); }
     else if (['autoAnswer', 'translationEnabled', 'answerEnabled', 'englishAnswerEnabled'].includes(key)) { if (typeof value !== 'boolean') fail(); }
     else if (TEXT_FIELDS.includes(key)) { if (typeof value !== 'string') fail(); }
-    else if (key === 'apiKeys' || key === 'models') {
+    else if (['apiKeys', 'models', 'translationModels', 'englishModels', 'mockModels'].includes(key)) {
       if (!plainObject(value)) fail();
       for (const [provider, text] of Object.entries(value)) {
         if (!(key === 'apiKeys' ? API_KEY_PROVIDER_IDS : PROVIDER_IDS).includes(provider) || typeof text !== 'string') fail();

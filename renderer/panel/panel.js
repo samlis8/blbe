@@ -10,6 +10,10 @@ import { createTypedQuestion } from './typed-question.js';
 import { createHistoryDrawer } from './history-drawer.js';
 import { createMockInterview } from './mock-interview.js';
 
+import { createLiveMetrics } from './live-metrics.js';
+
+const metrics = createLiveMetrics();
+window.blbeLatency = metrics.summary;
 const blbe = window.blbe;
 const shortcutModifier = blbe.platform === 'darwin' ? '⌘' : 'Ctrl+';
 const shortcutShift = blbe.platform === 'darwin' ? '⇧' : 'Shift+';
@@ -22,11 +26,13 @@ let currentSessionId = 0;
 let activeAnswerId = null;
 let historyDrawer;
 let mockInterview = null;
+let automaticEnabled = false;
 
 function acceptSession(payload) {
   if (!Number.isFinite(payload?.sessionId)) return true;
   if (payload.sessionId < currentSessionId) return false;
   if (payload.sessionId > currentSessionId) {
+    metrics.reset();
     currentSessionId = payload.sessionId;
     activeAnswerId = null;
     autoAnswer.resetSession();
@@ -57,9 +63,21 @@ const render = createView(document, {
   }
 });
 
+let tokenTimer;
 function dispatch(event) {
   state = reduce(state, event);
+  if (event.type === 'llmToken') {
+    tokenTimer ??= setTimeout(() => {
+      tokenTimer = undefined;
+      render(state);
+      metrics.rendered();
+    }, 33);
+    return;
+  }
+  clearTimeout(tokenTimer);
+  tokenTimer = undefined;
   render(state);
+  metrics.rendered();
   historyDrawer?.renderRecentSpeech(state.recentThemText);
   renderTypedQuestion();
 }
@@ -72,14 +90,14 @@ const autoAnswer = createAutoAnswer({
   isQuestion: isLikelyCompleteQuestion,
   isSameQuestion,
   questionText,
-  ask: (payload) => blbe.ask(payload, currentSessionId)
+  ask: (payload) => blbe.ask({ ...payload, ...metrics.timing() }, currentSessionId)
 });
 
 mockInterview = createMockInterview(document, {
   blbe,
   getSessionId: () => currentSessionId,
   onActiveChange(active) {
-    autoAnswer.setEnabled(!active);
+    autoAnswer.setEnabled(automaticEnabled && !active);
     autoAnswer.reset();
     if (active) dispatch({ type: 'vad', channel: 'them', speaking: false });
   }
@@ -135,7 +153,8 @@ const audio = createAudioCapture({
 function applySettings(settings) {
   const outputsEnabled = settings.translationEnabled !== false || settings.answerEnabled !== false || settings.englishAnswerEnabled === true;
   autoAnswer.setTranslationEnabled(settings.translationEnabled !== false);
-  autoAnswer.setEnabled(settings.autoAnswer !== false && outputsEnabled);
+  automaticEnabled = settings.autoAnswer !== false && outputsEnabled;
+  autoAnswer.setEnabled(automaticEnabled && !mockInterview.isActive());
   card.classList.toggle('fixed-size', Number.isFinite(settings.windowWidth) && settings.windowWidth > 0 &&
     Number.isFinite(settings.windowHeight) && settings.windowHeight > 0);
   dispatch({ type: 'settings', settings });
@@ -222,6 +241,7 @@ blbe.on('capture:state', ({ active, sessionId }) => {
 blbe.on('vad:state', ({ channel, speaking, durationMs, sessionId }) => {
   if (!acceptSession({ sessionId })) return;
   if (!mockInterview.isActive() || channel !== 'them') dispatch({ type: 'vad', channel, speaking });
+  if (channel === 'them' && !speaking && durationMs !== 0) metrics.speechEnded();
   if (!mockInterview.isActive() && channel === 'them') autoAnswer.onThemSpeech(speaking, durationMs);
   if (!mockInterview.isActive() && channel === 'you' && !speaking && typeof durationMs === 'number') autoAnswer.onYouSpeechEnd(durationMs);
 });
@@ -230,22 +250,33 @@ blbe.on('transcript', ({ channel, text, sessionId }) => {
   const inMockInterview = mockInterview.isActive();
   if (!inMockInterview || channel !== 'them') dispatch({ type: 'transcript', channel, text });
   mockInterview.addTranscript({ channel, text });
-  if (!inMockInterview && channel === 'them') autoAnswer.onThemTranscript(text);
+  if (!inMockInterview && channel === 'them') {
+    metrics.transcribed();
+    autoAnswer.onThemTranscript(text);
+  }
 });
 blbe.on('stt:status', ({ status, sessionId }) => { if (acceptSession({ sessionId })) dispatch({ type: 'sttStatus', status }); });
-blbe.on('llm:start', ({ id, question, source, outputs, waitingOutputs, sessionId }) => {
+blbe.on('llm:start', ({ id, question, source, outputs, waitingOutputs, lane, enqueuedAt, startedAt, speechEndAt, transcriptAt, sessionId }) => {
   if (!acceptSession({ sessionId })) return;
   const answerId = Number.isFinite(id) ? id : nextAnswerId++;
-  activeAnswerId = answerId;
-  autoAnswer.onAnswerStart();
+  metrics.start(answerId, { enqueuedAt, startedAt, speechEndAt, transcriptAt });
+  if (lane !== 'translation') {
+    activeAnswerId = answerId;
+    autoAnswer.onAnswerStart();
+  }
   dispatch({ type: 'llmStart', id: answerId, question, source, outputs, waitingOutputs });
 });
-blbe.on('llm:token', ({ id, output, text, sessionId }) => { if (acceptSession({ sessionId })) dispatch({ type: 'llmToken', id, output, text }); });
+blbe.on('llm:token', ({ id, output, text, sessionId }) => {
+  if (!acceptSession({ sessionId })) return;
+  if (text) metrics.token(id, output);
+  dispatch({ type: 'llmToken', id, output, text });
+});
 blbe.on('llm:output-start', ({ id, output, sessionId }) => { if (acceptSession({ sessionId })) dispatch({ type: 'llmOutputStart', id, output }); });
 blbe.on('llm:output-done', ({ id, output, sessionId }) => { if (acceptSession({ sessionId })) dispatch({ type: 'llmOutputDone', id, output }); });
 blbe.on('llm:output-error', ({ id, output, message, sessionId }) => { if (acceptSession({ sessionId })) dispatch({ type: 'llmOutputError', id, output, message }); });
 blbe.on('llm:done', ({ id, ok, skipped, sessionId } = {}) => {
   if (!acceptSession({ sessionId })) return;
+  metrics.finish(id);
   dispatch({ type: 'llmDone', id });
   if (!Number.isFinite(id) || id === activeAnswerId || (skipped === true && activeAnswerId === null)) {
     activeAnswerId = null;
@@ -254,6 +285,7 @@ blbe.on('llm:done', ({ id, ok, skipped, sessionId } = {}) => {
 });
 blbe.on('llm:stopped', ({ id, sessionId } = {}) => {
   if (!acceptSession({ sessionId })) return;
+  metrics.finish(id);
   dispatch({ type: 'llmStopped', id });
   if (!Number.isFinite(id) || id === activeAnswerId) {
     activeAnswerId = null;
@@ -262,6 +294,7 @@ blbe.on('llm:stopped', ({ id, sessionId } = {}) => {
 });
 blbe.on('llm:error', ({ message, id, sessionId }) => {
   if (!acceptSession({ sessionId })) return;
+  metrics.finish(id);
   dispatch({ type: 'llmError', message, id: Number.isFinite(id) ? id : nextAnswerId++ });
   if (!Number.isFinite(id) || id === activeAnswerId) {
     activeAnswerId = null;

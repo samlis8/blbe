@@ -72,6 +72,20 @@
         <span class="row-label">回答模型</span>
         <span class="row-control"><input type="text" id="model" list="model-suggestions" spellcheck="false" autocomplete="off"><datalist id="model-suggestions"></datalist></span>
       </label>
+      <details><summary>分任务设置模型（同一服务商）</summary>
+        <label class="row">
+          <span class="row-label">实时翻译</span>
+          <span class="row-control"><input type="text" id="translationModel" list="model-suggestions" placeholder="跟随回答模型" spellcheck="false" autocomplete="off"></span>
+        </label>
+        <label class="row">
+          <span class="row-label">英文回答</span>
+          <span class="row-control"><input type="text" id="englishModel" list="model-suggestions" placeholder="跟随回答模型" spellcheck="false" autocomplete="off"></span>
+        </label>
+        <label class="row">
+          <span class="row-label">模拟面试</span>
+          <span class="row-control"><input type="text" id="mockModel" list="model-suggestions" placeholder="跟随回答模型" spellcheck="false" autocomplete="off"></span>
+        </label>
+      </details>
       <label class="row">
         <span class="row-label">听写</span>
         <span class="row-control"><select id="stt-provider" data-setting="sttProvider"></select></span>

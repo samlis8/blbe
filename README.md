@@ -42,6 +42,10 @@ blbe transcribes your microphone and system audio separately. When the other spe
 | Refine a response | Shorten it, request another example, or ask for a term to be explained. Each revision keeps the original available. |
 | Stop a response | Stop generation to keep partial text and clear queued questions. Pause listening separately to stop audio capture. |
 
+Under **Settings → Connection → 分任务设置模型**, you can enter separate model IDs for live translation, English answers and mock interviews. Each provider keeps its own overrides. Blank fields inherit the answer model. Mock questions and scoring share one model.
+
+While an answer streams, new speech can be translated separately. Follow-up questions are combined for the next answer. Stopping generation cancels both active streams and clears pending work.
+
 Chinese translation is optional. At least one answer language must remain enabled. With both answers enabled, a failed Chinese answer prevents the English version from running. A successful translation remains visible. Each enabled output can incur a separate model request.
 
 ### Session history

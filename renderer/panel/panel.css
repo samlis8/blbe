@@ -223,7 +223,7 @@ body { display: flex; align-items: flex-start; justify-content: center; padding:
 }
 @media (max-height: 300px) {
   .notice { flex: 0 0 60px; max-height: none; margin-top: 8px; padding: 8px 12px; }
-  .notice:not([hidden]) + .answers { padding-top: 0; padding-bottom: 0; }
+  .notice:not([hidden]) ~ .answers { padding-top: 0; padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .typed-question { transition: none; }
