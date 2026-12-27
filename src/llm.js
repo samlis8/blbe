@@ -129,21 +129,22 @@ function openAIChatMessages(system, turns, imageDataUrl) {
   return messages;
 }
 
-async function consumeOpenAIStream(stream, onToken) {
+async function consumeOpenAIStream(stream, onToken, onUsage) {
   let full = '';
   for await (const part of stream) {
+    if (part.usage) onUsage?.(part.usage);
     const text = part.choices?.[0]?.delta?.content;
     if (text) { full += text; onToken(text); }
   }
   return full;
 }
 
-async function streamOpenAI({ apiKey, baseURL, fetch, model, system, turns, imageDataUrl, maxTokens, onToken, requestOptions, signal }) {
+async function streamOpenAI({ apiKey, baseURL, fetch, model, system, turns, imageDataUrl, maxTokens, onToken, onUsage, requestOptions, signal }) {
   const OpenAI = require('openai');
   const client = new OpenAI({ apiKey, ...(baseURL && { baseURL }), ...(fetch && { fetch }) });
   const messages = openAIChatMessages(system, turns, imageDataUrl);
-  const stream = await client.chat.completions.create({ model, messages, stream: true, max_tokens: maxTokens, ...requestOptions }, { signal });
-  return consumeOpenAIStream(stream, onToken);
+  const stream = await client.chat.completions.create({ model, messages, stream: true, max_tokens: maxTokens, ...(onUsage ? { stream_options: { include_usage: true } } : {}), ...requestOptions }, { signal });
+  return consumeOpenAIStream(stream, onToken, onUsage);
 }
 
 // Azure AI Foundry Models API (cognitiveservices.azure.com hosts) lives under

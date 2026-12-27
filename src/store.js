@@ -28,7 +28,8 @@ const DEFAULTS = {
   answerEnabled: true,
   englishAnswerEnabled: false,
   englishStyle: 'simple',
-  answerLength: 'standard',   // 'short' | 'standard' | 'detailed' — see ANSWER_LENGTHS in prompts.js
+  contextMode: 'quality',
+  answerLength: 'standard',
   fontSize: 'medium',         // 'small' | 'medium' | 'large' — panel answer text
   baseUrl: '',
   minimaxRegion: 'global_en',

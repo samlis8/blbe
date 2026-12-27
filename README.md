@@ -48,6 +48,8 @@ The answer model is prompted to lead with a conclusion and short points. The pan
 
 Open **面试控制与历史 → 本次会话性能诊断** in the panel to inspect latency by output. The table shows the latest value, median and 95th percentile in milliseconds. Measurements stay in memory for this session. Speech timing is estimated from detected silence and may overlap with streaming transcription.
 
+**Context mode** defaults to 质量优先 (original limits). 智能均衡 keeps skills and notes for recognized knowledge questions. For a single named project it keeps the résumé introduction, matching section, job description and notes. Use standalone headings such as `Project: Checkout`. 速度优先 trims skills or job details further. Ambiguous questions retain the original context. Automatic length is optional and independent. See the [benchmark](docs/answer-benchmark.md) for latency and quality caveats.
+
 **Earlier conversation context** is off by default. Enable **关联较早的对话** in **翻译与回答** to match keywords locally across the latest 200 turns of the active session. For short follow-ups such as “Why did you choose it?”, the app looks for an earlier decision by the candidate. It skips tied matches. Up to three earlier excerpts of 320 characters each accompany the recent conversation sent to the answer model. This may increase input costs. No additional model request is made.
 
 While an answer streams, new speech can be translated separately. Follow-up questions are combined for the next answer. Stopping generation cancels both active streams and clears pending work.

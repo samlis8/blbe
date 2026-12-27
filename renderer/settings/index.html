@@ -188,14 +188,26 @@
         </span>
       </div>
       <div class="row">
+        <span class="row-label">上下文模式</span>
+        <span class="row-control">
+          <span class="segmented" data-setting="contextMode">
+            <label><input type="radio" name="contextMode" value="quality"><span>质量优先</span></label>
+            <label><input type="radio" name="contextMode" value="balanced"><span>智能均衡</span></label>
+            <label><input type="radio" name="contextMode" value="fast"><span>速度优先</span></label>
+          </span>
+          <span class="hint">质量优先沿用原资料。智能均衡为技术题保留技能，按项目名称选取经历。速度优先进一步省略技能或岗位描述。无法判断时沿用原资料。</span>
+        </span>
+      </div>
+      <div class="row">
         <span class="row-label">回答长度</span>
         <span class="row-control">
           <span class="segmented" data-setting="answerLength">
+            <label><input type="radio" name="answerLength" value="auto"><span>智能</span></label>
             <label><input type="radio" name="answerLength" value="short"><span>简短</span></label>
             <label><input type="radio" name="answerLength" value="standard"><span>标准</span></label>
             <label><input type="radio" name="answerLength" value="detailed"><span>详细</span></label>
           </span>
-          <span class="hint">简短约 20 秒能说完，详细约 1 分钟。</span>
+          <span class="hint">智能按题型选择长度。简短约 20 秒能说完，详细约 1 分钟。</span>
         </span>
       </div>
       <div class="row">

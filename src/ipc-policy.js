@@ -105,7 +105,8 @@ function allowedExternalUrl(url) {
 
 const ENUMS = {
   provider: PROVIDER_IDS, sttProvider: STT_PROVIDER_IDS,
-  sttLanguage: ['zh', 'en', 'auto'], answerLength: ['short', 'standard', 'detailed'],
+  sttLanguage: ['zh', 'en', 'auto'], answerLength: ['short', 'standard', 'detailed', 'auto'],
+  contextMode: ['quality', 'balanced', 'fast'],
   fontSize: ['small', 'medium', 'large'], englishStyle: ['simple', 'natural'], minimaxRegion: ['global_en', 'cn_zh']
 };
 const TEXT_FIELDS = ['baseUrl', 'azureEndpoint', 'resumeText', 'jobDescription', 'profileNotes', 'aiRules', 'sttModel'];

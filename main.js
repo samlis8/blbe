@@ -837,7 +837,7 @@ async function runFeature({ mode, text: userText, source, rewrite, translated, e
     const settings = store.getSettings();
     const requests = buildOutputRequests({ mode, text: userText, source, transcript,
       settings: translated ? { ...settings, translationEnabled: false } : settings,
-      contextBlock: mode === 'translate' ? '' : buildInterviewContext(settings), rewrite });
+      rewrite });
     if (!requests.length) {
       send('panel:notice', { message: settings.translationEnabled === false
         ? '中文翻译已关闭，可在设置中开启。' : '还没有可翻译的对方发言。' });
@@ -1521,6 +1521,16 @@ function launchApp() {
 
 // -------- lifecycle --------
 app.whenReady().then(async () => {
+  if (!app.isPackaged && process.argv?.includes('--benchmark-synthetic-answers')) {
+    try {
+      await require('./scripts/answer-benchmark.cjs').run(createLLM(store.getSettings()));
+      app.exit(0);
+    } catch (error) {
+      console.error('Benchmark failed', error.status || error.code || error.name);
+      app.exit(1);
+    }
+    return;
+  }
   const settingsWarning = store.getLoadWarning?.();
   if (settingsWarning) {
     await dialog.showMessageBox({ type: 'warning', title: 'Blbe 设置', message: settingsWarning });
